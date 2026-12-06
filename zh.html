@@ -96,6 +96,8 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
 .symbol.over{border-radius:2px}
 .symbol.culvert{background:transparent}
 .symbol.candidate{background:#75dcff;border-color:#13242e;border-radius:3px;transform:rotate(45deg)}
+.candidate-offset::before{content:"";position:absolute;top:7px;left:8px;width:15px;height:2px;background:#fff;box-shadow:0 0 0 1px #13242e;pointer-events:none}
+.candidate-offset-east::before{left:auto;right:8px}
 .legend .symbol{display:inline-block;vertical-align:middle;margin:0 5px 0 2px}
 .strip-card{margin-top:10px}
 .strip-labels{justify-content:space-between;gap:4px;font-size:13px}
@@ -391,7 +393,7 @@ function renderDetail() {
       <strong>初筛候选</strong>
       <p>${candidate}</p>
       <p><strong>历史证据</strong><br>${candidateEvidence[bin]}</p>
-      <p class="note">轮廓与分析段的走廊多边形一致，菱形表示质心。各段按距 Metcalf 路口的径向距离划分。筛查使用公路两侧的汇总值，历史叠加层为从报告推算的近似范围。 <a href="#history-method">查看配准方法和精度说明。</a></p>`;
+      <p class="note">轮廓与分析段的走廊多边形一致，菱形表示质心。相邻标记错开时，短引线指回质心。各段按距 Metcalf 路口的径向距离划分。筛查使用公路两侧的汇总值，历史叠加层为从报告推算的近似范围。 <a href="#history-method">查看配准方法和精度说明。</a></p>`;
     return;
   }
   if (!site) return;
@@ -599,9 +601,14 @@ async function loadMap(corridorData) {
       color: "#75dcff", weight: 3, fill: false
     }}).addTo(candidateLayer);
     const label = `初筛候选 · 第 ${bin} 段${bin >= 44 ? " · Live Oak 附近" : ""}`;
+    // Offset the adjacent Live Oak markers so each is clickable at corridor scale.
+    const offset = bin === 44 ? -15 : bin === 45 ? 15 : 0;
+    const iconClass = offset < 0 ? "candidate-offset"
+      : offset > 0 ? "candidate-offset candidate-offset-east" : "";
     L.marker(polygonCenter(feature.geometry, path.getBounds()), {
       title: label, alt: label, icon: L.divIcon({
-        className: "", html: '<span class="symbol candidate"></span>', iconSize: [16, 16]
+        className: iconClass, html: '<span class="symbol candidate"></span>',
+        iconSize: [16, 16], iconAnchor: [8 - offset, 8]
       })
     }).bindTooltip(label).on("click", () => selectBin(i)).addTo(candidateLayer);
   });

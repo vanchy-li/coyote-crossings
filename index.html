@@ -96,6 +96,8 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
 .symbol.over{border-radius:2px}
 .symbol.culvert{background:transparent}
 .symbol.candidate{background:#75dcff;border-color:#13242e;border-radius:3px;transform:rotate(45deg)}
+.candidate-offset::before{content:"";position:absolute;top:7px;left:8px;width:15px;height:2px;background:#fff;box-shadow:0 0 0 1px #13242e;pointer-events:none}
+.candidate-offset-east::before{left:auto;right:8px}
 .legend .symbol{display:inline-block;vertical-align:middle;margin:0 5px 0 2px}
 .strip-card{margin-top:10px}
 .strip-labels{justify-content:space-between;gap:4px;font-size:13px}
@@ -391,7 +393,7 @@ function renderDetail() {
       <strong>Preliminary screening candidate</strong>
       <p>${candidate}</p>
       <p><strong>Historical evidence</strong><br>${candidateEvidence[bin]}</p>
-      <p class="note">The outline follows this analysis bin’s corridor polygon. The diamond marks its centroid. These are radial-distance bins measured from Metcalf Road. The screening uses aggregate values across both sides of the road. The historical overlays show approximate report-derived ranges. <a href="#history-method">See the alignment and precision notes.</a></p>`;
+      <p class="note">The outline follows this analysis bin’s corridor polygon. The diamond marks its centroid, or a short line points back to it where nearby markers are offset. These are radial-distance bins measured from Metcalf Road. The screening uses aggregate values across both sides of the road. The historical overlays show approximate report-derived ranges. <a href="#history-method">See the alignment and precision notes.</a></p>`;
     return;
   }
   if (!site) return;
@@ -599,9 +601,14 @@ async function loadMap(corridorData) {
       color: "#75dcff", weight: 3, fill: false
     }}).addTo(candidateLayer);
     const label = `Preliminary candidate · bin ${bin}${bin >= 44 ? " · Live Oak vicinity" : ""}`;
+    // Offset the adjacent Live Oak markers so each is clickable at corridor scale.
+    const offset = bin === 44 ? -15 : bin === 45 ? 15 : 0;
+    const iconClass = offset < 0 ? "candidate-offset"
+      : offset > 0 ? "candidate-offset candidate-offset-east" : "";
     L.marker(polygonCenter(feature.geometry, path.getBounds()), {
       title: label, alt: label, icon: L.divIcon({
-        className: "", html: '<span class="symbol candidate"></span>', iconSize: [16, 16]
+        className: iconClass, html: '<span class="symbol candidate"></span>',
+        iconSize: [16, 16], iconAnchor: [8 - offset, 8]
       })
     }).bindTooltip(label).on("click", () => selectBin(i)).addTo(candidateLayer);
   });

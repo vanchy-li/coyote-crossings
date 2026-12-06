@@ -87,7 +87,7 @@ li{margin-bottom:6px}
 .map{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--rule);aspect-ratio:980/900;background:#3a2f22}
 .side{display:flex;flex-direction:column;gap:14px}
 .side .bar{margin-top:0}
-.side .fig,.side .legend,.side .read{margin-top:0}
+.side .fig,.side .read{margin-top:0}
 h2{font-size:20px;font-weight:800;margin:30px 0 0}
 @media(max-width:820px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.top,.two{grid-template-columns:minmax(0,1fr)}}
@@ -110,6 +110,10 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
 .symbol.candidate{background:#75dcff;border-color:#13242e;border-radius:3px;transform:rotate(45deg)}
 .candidate-offset::before{content:"";position:absolute;top:7px;left:8px;width:15px;height:2px;background:#fff;box-shadow:0 0 0 1px #13242e;pointer-events:none}
 .candidate-offset-east::before{left:auto;right:8px}
+.map-legend{margin:8px 0 12px;padding:10px 12px}
+.map-legend h2{font-size:16px;margin:0 0 6px}
+.legend-scale{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;font-size:14px}
+.map-legend .legend{gap:6px 16px}
 .legend .symbol{display:inline-block;vertical-align:middle;margin:0 5px 0 2px}
 .strip-card{margin-top:10px}
 .strip-labels{justify-content:space-between;gap:4px;font-size:13px}
@@ -165,6 +169,19 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
     <div>
       <div id="map" class="map" aria-label="Interactive map of Monterey Road through Coyote Valley"></div>
       <p id="zoom-hint" class="status">Click the map to enable scroll zoom</p>
+      <section class="card map-legend" aria-labelledby="map-legend-title">
+        <h2 id="map-legend-title">Map legend</h2>
+        <div class="legend-scale"><strong id="legend-metric"></strong>
+        <div class="ramp"><span id="lo"></span><i id="rampbar" aria-hidden="true"></i><span id="hi"></span></div>
+        </div>
+        <div class="legend">
+          <span><i style="border:2px dashed var(--brown);border-radius:2px"></i>Reach with ~78% of documented roadkill (Metcalf–Bailey)</span>
+          <span><b class="symbol"></b>Proposed underpass</span>
+          <span><b class="symbol over"></b>Proposed overpass</span>
+          <span><b class="symbol culvert"></b>Existing culvert</span>
+          <span><b class="symbol candidate"></b>Preliminary screening candidate</span>
+        </div>
+      </section>
       <div id="drop" class="map-tools">
         <button class="action" id="overview" type="button">Full corridor</button>
         <button class="action" id="upload" type="button">Upload GeoJSON</button>
@@ -177,17 +194,9 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
     <aside class="side" aria-label="Map controls and details">
       <div class="bar">
         <div class="tabs" id="metric" role="group" aria-label="Colour bins by"></div>
-        <div class="ramp"><span id="lo"></span><i id="rampbar" aria-hidden="true"></i><span id="hi"></span></div>
       </div>
       <div class="read" id="read" aria-live="polite">Select a bin or a crossing site.</div>
       <div class="card" id="detail" aria-live="polite"></div>
-      <div class="legend">
-        <span><i style="border:2px dashed var(--brown);border-radius:2px"></i>Reach with ~78% of documented roadkill (Metcalf–Bailey)</span>
-        <span><b class="symbol"></b>Proposed underpass</span>
-        <span><b class="symbol over"></b>Proposed overpass</span>
-        <span><b class="symbol culvert"></b>Existing culvert</span>
-        <span><b class="symbol candidate"></b>Preliminary screening candidate</span>
-      </div>
     </aside>
   </div>
   <h2>Same bins as a strip, by mile</h2>
@@ -525,6 +534,7 @@ function refresh() {
     return col(metric.rev ? 1 - t : t);
   });
   tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", METRICS[i] === metric));
+  $("legend-metric").textContent = metric.l;
   $("lo").textContent = metric.lo + (metric.rev ? " (better)" : "");
   $("hi").textContent = metric.hi;
   const ramp = [col(0), col(0.5), col(1)];

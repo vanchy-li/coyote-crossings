@@ -207,7 +207,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
       <li>5.75 英里以南的路侧以建设用地为主（许多路段超过 70%），往 Morgan Hill 方向的分数持续偏低。</li>
       <li>Bailey 上跨桥有望连接超出本分析 150 米范围的大型栖息地斑块。需现场评估两侧引道栖息地和导向围栏。</li>
     </ul>
-    <p class="note">分数取归一化夏季 NDVI、自然覆盖比例（ESA WorldCover 的乔木、灌木和草地之和）与保护地邻近度（WDPA，距离上限 5 公里）的平均值。WDPA 漏掉了部分地方保护地，完整分析可使用 CPAD。</p>
+    <p class="note">分数取归一化夏季 NDVI、自然覆盖比例（ESA WorldCover 的乔木、灌木和草地之和）与保护地邻近度（WDPA，距离上限 5 公里）的平均值。保护地数据源对评分的影响见 <a href="#protected-area-comparison">2026 年 CPAD–WDPA 对比</a>。</p>
   </div>
 </div></section>
 
@@ -243,6 +243,24 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
       <p><label for="method-bin">分析路段</label><select id="method-bin" disabled></select></p>
       <div id="method-values" aria-live="polite">正在加载评分分项…</div>
     </details>
+    <section class="method-explorer" aria-labelledby="protected-area-comparison">
+      <h4 id="protected-area-comparison">2026 年保护地数据源对比</h4>
+      <p>2026 年等权评分对比使用相同的 64 个径向路段、归一化夏季 NDVI 和自然覆盖比例。用加州保护地数据库（CPAD 2026a）的 Holdings 图层替换 WDPA，重新计算保护地邻近度。距离上限为 5,000 米，邻近度为 1 减去平均距离除以 5,000 米。</p>
+      <table class="sensitivity-table">
+        <caption class="note" style="text-align:left">五个初筛候选段 · WDPA → CPAD。排名基于 64 段，第 1 名分数最高。变化量用未四舍五入的数值计算。</caption>
+        <thead><tr><th scope="col">路段</th><th scope="col">平均距离（米）</th><th scope="col">栖息地分数</th><th scope="col">名次</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">第 11 段</th><td>83.4 → 76.7<small>−6.7</small></td><td>0.6294 → 0.6298<small>+0.0004</small></td><td>12 → 24<small>降 12 位</small></td></tr>
+          <tr><th scope="row">第 25 段</th><td>1,199.8 → 228.9<small>−970.9</small></td><td>0.6055 → 0.6702<small>+0.0647</small></td><td>18 → 15<small>升 3 位</small></td></tr>
+          <tr><th scope="row">第 28 段</th><td>1,286.0 → 331.4<small>−954.6</small></td><td>0.5644 → 0.6280<small>+0.0636</small></td><td>27 → 25<small>升 2 位</small></td></tr>
+          <tr><th scope="row">第 44 段</th><td>2,419.1 → 722.2<small>−1,696.9</small></td><td>0.6833 → 0.7964<small>+0.1131</small></td><td>5 → 2<small>升 3 位</small></td></tr>
+          <tr><th scope="row">第 45 段</th><td>2,580.8 → 788.5<small>−1,792.3</small></td><td>0.6933 → 0.8128<small>+0.1195</small></td><td>3 → 1<small>升 2 位</small></td></tr>
+        </tbody>
+      </table>
+      <p><strong>第 44、45 段升至前两名。</strong> CPAD 使两段的平均保护地距离分别缩短约 1.70 和 1.79 公里。邻近度随之提高，排名分别从第 5、3 名升至第 2、1 名。</p>
+      <p><strong>第 11 段分数微升，排名下降。</strong> 平均距离只缩短 6.7 米，加了 0.0004 分。其他路段涨幅更大，因此它从第 12 名降至第 24 名。全走廊平均分从 0.4792 升至 0.5581。</p>
+      <p class="note">地图和 2019–2026 年评分敏感性表采用 WDPA 基准。路杀和穿越记录见<a href="#history-method">历史证据部分</a>。</p>
+    </section>
     <p class="note">用三种评分方案并排比较 2019 和 2026 年排名。</p>
     <details class="method-explorer section-disclosure" id="sensitivity-title">
       <summary>评分敏感性</summary>

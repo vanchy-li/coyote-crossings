@@ -207,7 +207,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
       <li>South of mile 5.75 the road edge is mostly built up (often over 70% built), so scores stay low toward Morgan Hill.</li>
       <li>An overpass at Bailey would connect larger habitat blocks than this 150 m view captures, and would require site-specific assessment of approach habitat and directional fencing.</li>
     </ul>
-    <p class="note">Score = mean of normalized summer NDVI, natural cover share (tree + shrub + grass, ESA WorldCover) and proximity to protected land (WDPA, capped at 5 km). WDPA misses some local preserves; CPAD would be the better source for a full analysis.</p>
+    <p class="note">Score = mean of normalized summer NDVI, natural cover share (tree + shrub + grass, ESA WorldCover) and proximity to protected land (WDPA, capped at 5 km). See the <a href="#protected-area-comparison">2026 CPAD–WDPA comparison</a> for sensitivity to the protected-area data source.</p>
   </div>
 </div></section>
 
@@ -243,6 +243,24 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
       <p><label for="method-bin">Analysis bin</label><select id="method-bin" disabled></select></p>
       <div id="method-values" aria-live="polite">Loading score components…</div>
     </details>
+    <section class="method-explorer" aria-labelledby="protected-area-comparison">
+      <h4 id="protected-area-comparison">2026 protected-area data comparison</h4>
+      <p>The 2026 equal-weight test uses the same 64 radial bins, normalized summer NDVI and natural cover. It recalculates protected-area proximity with California Protected Areas Database (CPAD 2026a) holdings in place of WDPA. Proximity is 1 minus mean distance divided by 5,000 m, with distance capped at 5,000 m.</p>
+      <table class="sensitivity-table">
+        <caption class="note" style="text-align:left">Five preliminary candidates · WDPA → CPAD. Ranks are out of 64, with 1 highest. Changes use unrounded values.</caption>
+        <thead><tr><th scope="col">Bin</th><th scope="col">Mean distance (m)</th><th scope="col">Habitat score</th><th scope="col">Rank</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Bin 11</th><td>83.4 → 76.7<small>−6.7</small></td><td>0.6294 → 0.6298<small>+0.0004</small></td><td>12 → 24<small>Down 12</small></td></tr>
+          <tr><th scope="row">Bin 25</th><td>1,199.8 → 228.9<small>−970.9</small></td><td>0.6055 → 0.6702<small>+0.0647</small></td><td>18 → 15<small>Up 3</small></td></tr>
+          <tr><th scope="row">Bin 28</th><td>1,286.0 → 331.4<small>−954.6</small></td><td>0.5644 → 0.6280<small>+0.0636</small></td><td>27 → 25<small>Up 2</small></td></tr>
+          <tr><th scope="row">Bin 44</th><td>2,419.1 → 722.2<small>−1,696.9</small></td><td>0.6833 → 0.7964<small>+0.1131</small></td><td>5 → 2<small>Up 3</small></td></tr>
+          <tr><th scope="row">Bin 45</th><td>2,580.8 → 788.5<small>−1,792.3</small></td><td>0.6933 → 0.8128<small>+0.1195</small></td><td>3 → 1<small>Up 2</small></td></tr>
+        </tbody>
+      </table>
+      <p><strong>Bins 44–45 rose to the top.</strong> CPAD shortened their mean protected-area distances by about 1.70 and 1.79 km, respectively. That raised their proximity component enough to move them from ranks 5 and 3 to ranks 2 and 1.</p>
+      <p><strong>Bin 11 gained score and lost rank.</strong> Its mean distance fell by just 6.7 m, adding 0.0004 to the score. Other bins gained more, so it moved from rank 12 to 24. Across the corridor, the mean score increased from 0.4792 to 0.5581.</p>
+      <p class="note">The map and the 2019–2026 scoring sensitivity table use the WDPA baseline. Roadkill and crossing records are documented in the <a href="#history-method">historical evidence section</a>.</p>
+    </section>
     <p class="note">Compare the 2019 and 2026 ranks side by side under three scoring schemes.</p>
     <details class="method-explorer section-disclosure" id="sensitivity-title">
       <summary>Scoring sensitivity</summary>

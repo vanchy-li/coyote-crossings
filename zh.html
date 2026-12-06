@@ -11,6 +11,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+.key-findings{margin:16px 0 0}
+.key-findings h2{font-size:1rem;margin:0 0 4px}
+.key-findings ul{padding-left:20px;margin:0}
+.key-findings li+li{margin-top:5px}
+.section-disclosure{margin:16px 0}
+.section-disclosure summary{cursor:pointer;font-weight:700;font-size:1.12rem}
+.map-annotation{pointer-events:none;white-space:nowrap;font:700 10px/1.3 Overpass,system-ui,sans-serif;color:#13242e}
+.map-annotation span{display:inline-block;background:#fbfbf2;border-radius:3px;padding:1px 4px;box-shadow:0 0 0 1px #13242e4d}
+.map-mile span{transform:translateX(-100%)}
+.map-landmark span{margin-left:6px}
+@media(max-width:480px){#map{height:360px}.map-annotation{font-size:9px}.key-findings{font-size:.94rem}}
+
 /* VOICE work: a planning sketch for a conservation agency
    IDEA a linear-referencing strip map, the kind road ecologists use to index a corridor
    PICTURE the 8-mile Monterey Road strip, each 1/8-mile bin coloured by roadside habitat, with hotspot reach and proposed crossings
@@ -119,6 +131,15 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
 .language-nav{display:flex;justify-content:flex-end;margin-bottom:12px}
 .language-nav .action{font-size:14px;text-decoration:none}
 </style>
+<meta property="og:type" content="website">
+<meta property="og:title" content="科约特谷 · 蒙特雷公路野生动物穿越">
+<meta property="og:description" content="比较蒙特雷公路 64 个路段的栖息地评分和历史野生动物记录。">
+<meta property="og:url" content="https://vanchy-li.github.io/coyote-crossings/zh.html">
+<meta property="og:image" content="https://vanchy-li.github.io/coyote-crossings/assets/og-map.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="彩色分析段表示蒙特雷公路的路侧栖息地分数。">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 </head>
 <body>
 
@@ -128,6 +149,14 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
     <div>
       <h1>蒙特雷公路沿线栖息地与历史野生动物记录</h1>
       <p class="lede">把科约特谷内的蒙特雷公路按 1/8 英里划分为路段。颜色表示用 Sentinel-2 和土地覆盖数据估算的路侧栖息地连续性分数，分析范围为道路两侧各 150 米。地图同时展示历史路杀热点和野生动物廊道技术工作组 2019 年报告提出的穿越设施。</p>
+      <section class="key-findings" aria-labelledby="key-findings">
+        <h2 id="key-findings">主要发现</h2>
+        <ul>
+          <li>Metcalf 至 Bailey 路杀热点（第 1–15 段）平均分为 <strong>0.586</strong>，其余路段（第 16–64 段）为 <strong>0.447</strong>。</li>
+          <li>优先踏查<strong>第 11 段</strong>（有历史路杀记录、排名较稳定）和<strong>第 44 段</strong>（有山猫穿越记录、三种方案下排名均上升）。</li>
+          <li>初筛的主要局限包括：距离环使用直线距离，WDPA 漏掉部分地方保护地，灌溉农田也可能呈现较高的 NDVI。</li>
+        </ul>
+      </section>
     </div>
     <div class="stats" id="stats"></div>
   </div>
@@ -135,6 +164,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
   <div class="mapgrid">
     <div>
       <div id="map" class="map" aria-label="科约特谷蒙特雷公路交互地图"></div>
+      <p id="zoom-hint" class="status">点击地图以启用滚轮缩放</p>
       <div id="drop" class="map-tools">
         <button class="action" id="overview" type="button">查看全线</button>
         <button class="action" id="upload" type="button">导入 GeoJSON</button>
@@ -172,8 +202,8 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
   <div class="card">
     <h3>路侧栖息地图层的主要发现</h3>
     <ul>
-      <li>分数最高的路侧栖息地集中在北端 0–0.9 英里处的 Tulare Hill 和 Coyote Creek 一带，以及 4.6–5.6 英里处，后者的乔木覆盖率达 42–47%。</li>
-      <li>在实际的 Metcalf 至 Bailey 路段内，第 14 段分数最低（起点为径向 1.625 英里，得分 0.41）。第 31 段（起点为 3.75 英里，得分 0.31）位于更南侧，其分数不能用于评价拟建 Bailey 穿越设施。</li>
+      <li>得分较高的路侧栖息地包括走廊北端的 Tulare Hill 和 Coyote Creek 一带，以及径向 4.6–5.6 英里之间的部分路段。</li>
+      <li>在实际的 Metcalf 至 Bailey 路段内，第 14 段分数最低（起点为径向 1.625 英里，得分 0.41）。</li>
       <li>5.75 英里以南的路侧以建设用地为主（许多路段超过 70%），往 Morgan Hill 方向的分数持续偏低。</li>
       <li>Bailey 上跨桥有望连接超出本分析 150 米范围的大型栖息地斑块。需现场评估两侧引道栖息地和导向围栏。</li>
     </ul>
@@ -183,17 +213,22 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="card">
-    <h3 id="history-method">历史记录配准与精度</h3>
+    <p class="note">历史路杀和山猫穿越位置依据报告图近似配准。</p>
+    <details class="section-disclosure" id="history-method">
+      <summary>历史记录配准与精度</summary>
     <p>报告图 4 按沿路每 1/8 英里汇总观测。本分析读取有记录的统计组中心，将图中的道路交叉口与美国人口普查局 TIGERweb 道路中心线匹配，再在锚点之间插值。图 5 候选点附近的路杀符号按图中路口单独配准，图 8 用于核对山猫穿越集中位置。不同图可能展示同一批观测。</p>
     <p>各锚点距 Metcalf 的径向距离为：Emado 1.39、Bailey 1.82、Laguna 2.54、Richmond 3.01、Palm 3.85、Live Oak 5.32 英里。考虑原图的统计分组和图形配准，每个中心估计采用约 ±0.125 英里（±200 米）的工作容差。叠加图层高亮与该范围相交的整个路段。锚点稀疏处有额外不确定性。报告图未提供逐事件坐标或各距离环的精确计数。</p>
-    <p>第 44–45 段最初用来与 Laguna 示意标记比较，实际位于 Live Oak 附近。其历史证据对应 Live Oak 一带，约在 Laguna 路口以南 2.8 个径向英里处。</p>
     <p><a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf#page=21">2019 年报告，图 4、5、8</a> · <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer">美国人口普查局 TIGERweb 道路中心线</a></p>
+    </details>
     <h3>Google Earth Engine 分析方法</h3>
     <p>以 Monterey Road 与 Metcalf Road 的交叉口为起点。64 个路段延伸至约 8 英里处的 Tilton Avenue 一带。每个路段是道路两侧各 150 米缓冲区与以起点为圆心、宽 1/8 英里的距离环相交所得。英里数表示距起点的直线距离。</p>
-    <p>得分取三项均值：归一化的 2026 年 6–9 月 Sentinel-2 NDVI 中值（SCL 云掩膜）、ESA WorldCover v200 的自然覆盖比例（乔木、灌木和草地）、WDPA 保护地邻近度（距离上限 5 公里）。历史路杀热点从 Metcalf 延伸至约径向 1.82 英里处的 Bailey。页首均值比较径向 0–4 和 4–8 英里的分析路段。</p>
-    <h3>评分依据</h3>
+    <p>得分取三项均值：归一化的 2026 年 6–9 月 Sentinel-2 NDVI 中值（SCL 云掩膜）、ESA WorldCover v200 的自然覆盖比例（乔木、灌木和草地）、WDPA 保护地邻近度（距离上限 5 公里）。历史路杀热点从 Metcalf 延伸至约径向 1.82 英里处的 Bailey。页首均值比较热点内第 1–15 段与其余第 16–64 段，按完整路段等权计算。</p>
+    <p class="note">初筛分数对归一化夏季 NDVI、自然覆盖及保护地邻近度等权平均。</p>
+    <details class="section-disclosure" id="score-components">
+      <summary>评分依据</summary>
     <p>本项目使用 <a href="https://doi.org/10.1111/1467-9671.00035">GIS 加权线性组合</a> 进行初筛。夏季 NDVI 衡量植被绿度，按 64 个路段内的最小值和最大值缩放到 0–1。自然覆盖是各段中乔木、灌木和草地的面积比例。保护地邻近度等于 1 减去该段到已制图保护地的平均距离与 5 公里之比，距离上限为 5 公里。</p>
     <p>在权重尚未校准的情况下，等权平均提供便于核对的基准。NDVI 与自然覆盖可能反映重叠的植被信息，灌溉农田也可能呈现较高绿度。分数用于比较路侧栖息地状况。历史路杀和穿越记录单独展示，不计入评分。</p>
+    </details>
     <div class="method-explorer" id="gee-launch" hidden>
       <h3>遥感影像证据</h3>
       <p>在同一位置对照 2019 和 2026 年夏季的 Sentinel-2 真彩色与 NDVI。WorldCover 2021 提供固定的地表覆盖参照。可从第 17 段开始，观察绿色农田在不同图层上的表现。</p>
@@ -208,8 +243,9 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
       <p><label for="method-bin">分析路段</label><select id="method-bin" disabled></select></p>
       <div id="method-values" aria-live="polite">正在加载评分分项…</div>
     </details>
-    <section class="method-explorer" aria-labelledby="sensitivity-title">
-      <h3 id="sensitivity-title">评分敏感性</h3>
+    <p class="note">用三种评分方案并排比较 2019 和 2026 年排名。</p>
+    <details class="method-explorer section-disclosure" id="sensitivity-title">
+      <summary>评分敏感性</summary>
       <p><label for="score-scheme">两年共用的评分方案</label>
         <select id="score-scheme" disabled>
           <option value="equal" selected>等权平均</option>
@@ -230,9 +266,12 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
             <li><strong>持续靠前：第 45 段。</strong> 六种组合均在前 8 名，2026 年较 2019 年上升 3–5 位。</li>
           </ul>
           <p>这些是更换 NDVI 输入后的相对排名变化。两年分别归一化，其他评分分项固定。</p>
-          <h4 id="field-priorities">现场调查优先级</h4>
+    <p class="note">优先调查第 11 段（路杀）和第 44 段（山猫穿越）。</p>
+    <details class="section-disclosure" id="field-priorities">
+      <summary>现场调查优先级</summary>
           <p><strong>优先调查：第 44 和 11 段。</strong> 在第 44 段，调查记录中的山猫穿越点附近两侧是否仍有连通路径。在第 11 段，调查路杀记录附近的动物接近路径和道路屏障。第 44 段在全部方案下排名上升，第 11 段的排名则较稳定。</p>
           <p><strong>补充证据：第 45、28 和 25 段。</strong> 踏查第 44 段时可同时查看高分的第 45 段，核实有没有独立通道。第 28 段需查栖息地连续性，以及附近路杀能否更精确定位。第 25 段排名稳定、处于中间区间，只有边缘与最近路杀组的不确定范围重叠。</p>
+    </details>
           <h4>高分对照</h4>
           <p>2026 年，第 7 段在等权和几何平均方案中排名第一，第 3 段在自然覆盖占 50% 的方案中排名第一。两段均在 Tulare Hill 附近，用作高分对照。</p>
           <h4>五个初筛候选段的入选依据</h4>
@@ -244,8 +283,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
             <li><strong>第 44 段 · Live Oak 附近.</strong> 路侧得分较高，与第 45 段同属南部的一片栖息地。</li>
             <li><strong>第 45 段 · Live Oak 附近.</strong> 自然覆盖约 63%，2026 年等权方案排名第 3。</li>
           </ul>
-          <p>第 44–45 段最初与 Laguna 示意标记比较，道路配准后确认两段位于 Live Oak 附近。</p>
-          <h4 id="historical-candidate-evidence">历史路杀与动物穿越证据</h4>
+                <h4 id="historical-candidate-evidence">历史路杀与动物穿越证据</h4>
           <ul>
             <li><strong>第 11 段。</strong> 历史路杀位置估计的中心落在此段内。</li>
             <li><strong>第 25 和 28 段。</strong> 最近的路杀位置估计中心分别落在第 24 和第 27 段，不确定范围延伸到相应候选段。</li>
@@ -264,10 +302,12 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
           <p><a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf#page=30">2019 年报告，第 26–28 页及图 10</a></p>
         </aside>
       </div>
-    </section>
+    </details>
   </div>
-  <p class="note">来源：圣克拉拉县野生动物廊道技术工作组，<a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf">减少科约特谷的野生动物车辆碰撞</a>（2019 年 4 月）；Copernicus Sentinel-2（2026 年 6–9 月）；ESA WorldCover v200；WDPA；TIGER 2016 道路。五个设施标记沿用演示原有的示意位置及英里数。实际拟议位置请参照报告和已配准的道路地标。分析段是以 Metcalf 路口为圆心的距离环，与近乎笔直的公路大致对应。费用为报告所引 2016 年初步估算。分析及制图：克拉克大学 Vanchy（Weizhi）Li。</p>
+  <p class="note">来源：圣克拉拉县野生动物廊道技术工作组，<a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf">减少科约特谷的野生动物车辆碰撞</a>（2019 年 4 月）；Copernicus Sentinel-2（2026 年 6–9 月）；ESA WorldCover v200；WDPA；TIGER 2016 道路。设施标记依据报告位置描述及道路地标定位，为近似位置。未核实的地点在详情中注明。分析段是以 Metcalf 路口为圆心的距离环，与近乎笔直的公路大致对应。费用为报告所引 2016 年初步估算。分析及制图：克拉克大学 Vanchy（Weizhi）Li。</p>
 </div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">最后更新：2026 年 12 月 · <span lang="en">Last updated: December 2026</span></p></div></footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -281,13 +321,34 @@ built:[.298,.279,.284,.439,.383,.384,.373,.598,.653,.300,.170,.186,.201,.253,.37
 pa:[.57,.43,.21,.22,.28,.15,.09,.09,.09,.09,.08,.08,.08,.08,.08,.23,.42,.61,.79,.91,1.02,1.07,1.11,1.17,1.20,1.22,1.25,1.29,1.33,1.33,1.36,1.40,1.45,1.47,1.49,1.52,1.58,1.65,1.74,1.85,1.98,2.12,2.26,2.42,2.58,2.75,2.92,3.09,3.27,3.45,3.61,3.53,3.36,3.19,3.02,2.86,2.70,2.53,2.39,2.25,2.09,1.90,1.74,1.61]};
 const METRICS=[{k:"score",l:"栖息地分数",lo:"0.18",hi:"0.71",rev:false},{k:"ndvi",l:"夏季 NDVI",lo:"0.12",hi:"0.45",rev:false},{k:"natural",l:"自然覆盖",lo:"3%",hi:"71%",rev:false},{k:"built",l:"建设用地",lo:"13%",hi:"88%",rev:true}];
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
-const stats=[["0.54","径向 0–4 英里平均分"],["0.41","4–8 英里平均分"],["0.31","第 31 段得分（径向 3.75 英里）"],["64","参与评分的 1/8 英里路段"]];
+// Group by whole bins: the radial mile 1.82 intersection is inside bin 15.
+const BAILEY_RADIAL_MI = 1.81929;
+const EMADO_RADIAL_MI = 1.39015;
+const LAGUNA_RADIAL_MI = 2.53971;
+const hotspotCount = Math.ceil(BAILEY_RADIAL_MI / BIN);
+const hotspotScores = D.score.slice(0, hotspotCount);
+const otherScores = D.score.slice(hotspotCount);
+const stats = [
+  [mean(hotspotScores).toFixed(3), "Metcalf–Bailey 热点均值（第 1–15 段）"],
+  [mean(otherScores).toFixed(3), "其余路段均值（第 16–64 段）"],
+  [Math.min(...hotspotScores).toFixed(2), "热点最低分 · 第 14 段（起点为径向 1.625 英里）"],
+  [String(D.score.length), "个 1/8 英里分析段"]
+];
+// Put the pin at the midpoint mile of the nearest whole bin on the stated side.
+const adjacentBinMidpoint = (intersection, direction) =>
+  (Math.floor(intersection / BIN) + direction + 0.5) * BIN;
+// Fisher Creek is estimated by interpolating Figure 4 between Metcalf (x=238)
+// and Emado (x=491). Fisher Creek is marked at x=302; coordinates are unverified.
+const fisherEstimate = (302 - 238) / (491 - 238) * EMADO_RADIAL_MI;
+// Tulare Hill: 0.50 mi is a north-end estimate consistent with the reach in Fig. 4.
+// Emado: first full bin south of 1.39. Bailey: first full bin north of 1.82.
+// Laguna: first full bin south of 2.54. The report gives directions, not surveyed pins.
 const sites=[
- {id:"tulare",name:"Tulare Hill",mi:0.5,type:"under",size:"高 15 英尺 × 宽 150 英尺（最窄 100 英尺）",cost:"待定",note:"连接谷地北端的 Tulare Hill 与 Coyote Creek 廊道。"},
- {id:"fisher",name:"Fisher Creek",mi:1.7,type:"culvert",size:"改造后高 15 英尺 × 宽 40 英尺（最窄 30 英尺）",cost:"$1.3M–$1.5M",note:"唯一现有的下穿通道。最初设计未考虑野生动物，但已有部分物种使用。短期措施包括恢复邻近栖息地，改善出口及块石护砌。曾有一只山猫（B11F）成功穿越四次后在附近遭车辆撞死。"},
- {id:"emado",name:"Emado 大道南侧",mi:2.7,type:"under",size:"高 15 英尺 × 宽 40 英尺（报告表格另列 150 英尺）",cost:"$1.3M–$2M",note:"报告拟在路杀最集中的区间内设置这座下穿通道。"},
- {id:"bailey",name:"Bailey 大道北侧",mi:3.75,type:"over",size:"上跨桥宽约 150 英尺",cost:"$10M–$25M",note:"唯一拟建的上跨通道，服务可能回避下穿的动物。重点物种为美洲狮，也考虑鹿、山猫、郊狼、狐狸和獾。"},
- {id:"laguna",name:"Laguna 大道南侧",mi:5.2,type:"under",size:"高 15 英尺 × 宽 40 英尺（报告表格另列 150 英尺）",cost:"$1.3M–$1.5M",note:"位于主要热点以南植被较茂盛的路段。"}
+ {id:"tulare",name:"Tulare Hill",mi:0.5,unverified:true,type:"under",size:"高 15 英尺 × 宽 150 英尺（最窄 100 英尺）",cost:"待定",note:"连接谷地北端的 Tulare Hill 与 Coyote Creek 廊道。",positionBasis:"0.50 英里为报告图 4 中 Tulare Hill 路段范围内的估计位置。"},
+ {id:"fisher",name:"Fisher Creek",mi:fisherEstimate,unverified:true,type:"culvert",size:"改造后高 15 英尺 × 宽 40 英尺（最窄 30 英尺）",cost:"$1.3M–$1.5M",note:"唯一现有的下穿通道。最初设计未考虑野生动物，但已有部分物种使用。短期措施包括恢复邻近栖息地，改善出口及块石护砌。曾有一只山猫（B11F）成功穿越四次后在附近遭车辆撞死。",positionBasis:"根据报告图 4，在 Metcalf 与 Emado 锚点之间插值得到溪流交点的估计位置。"},
+ {id:"emado",name:"Emado 大道南侧",mi:adjacentBinMidpoint(EMADO_RADIAL_MI, 1),type:"under",size:"高 15 英尺 × 宽 40 英尺（报告表格另列 150 英尺）",cost:"$1.3M–$2M",note:"报告拟在路杀最集中的区间内设置这座下穿通道。",positionBasis:"第 13 段是 Emado 配准路口（径向 1.39 英里）以南的第一个完整路段。"},
+ {id:"bailey",name:"Bailey 大道北侧",mi:adjacentBinMidpoint(BAILEY_RADIAL_MI, -1),type:"over",size:"上跨桥宽约 150 英尺",cost:"$10M–$25M",note:"唯一拟建的上跨通道，服务可能回避下穿的动物。重点物种为美洲狮，也考虑鹿、山猫、郊狼、狐狸和獾。",positionBasis:"第 14 段是 Bailey 配准路口（径向 1.82 英里）以北的第一个完整路段。"},
+ {id:"laguna",name:"Laguna 大道南侧",mi:adjacentBinMidpoint(LAGUNA_RADIAL_MI, 1),type:"under",size:"高 15 英尺 × 宽 40 英尺（报告表格另列 150 英尺）",cost:"$1.3M–$1.5M",note:"位于主要热点以南植被较茂盛的路段。",positionBasis:"第 22 段是 Laguna 配准路口（径向 2.54 英里）以南的第一个完整路段。"}
 ];
 const T={"bins":[[[68.0,59.0],[69.7,60.1],[71.3,61.1],[73.0,62.2],[74.7,63.3],[76.4,64.4],[78.0,65.4],[79.7,66.5],[81.4,67.6],[83.1,68.6],[83.9,69.2]],[[83.9,69.2],[85.6,70.3],[87.2,71.3],[88.9,72.4],[90.6,73.5],[92.3,74.5],[93.9,75.6],[95.6,76.7],[97.3,77.8],[99.0,78.8],[99.4,79.1]],[[99.4,79.1],[101.0,80.2],[102.7,81.2],[104.4,82.3],[106.1,83.4],[107.7,84.5],[109.4,85.5],[111.1,86.6],[112.8,87.7],[114.4,88.7],[115.3,89.3]],[[115.3,89.3],[116.9,90.4],[118.6,91.4],[120.3,92.5],[122.0,93.6],[123.6,94.6],[125.3,95.7],[127.0,96.8],[128.7,97.9],[130.3,98.9],[130.7,99.2]],[[130.7,99.2],[132.3,100.4],[133.7,101.9],[135.0,103.3],[136.3,104.8],[137.7,106.3],[139.0,107.8],[140.3,109.3],[141.7,110.7],[143.0,112.2],[143.0,112.2]],[[143.0,112.2],[144.3,113.7],[145.7,115.2],[147.0,116.7],[148.3,118.1],[149.7,119.6],[151.1,121.0],[152.5,122.4],[154.0,123.7],[155.4,125.1],[155.4,125.1]],[[155.4,125.1],[156.9,126.5],[158.3,127.8],[159.8,129.2],[161.2,130.6],[162.7,131.9],[164.1,133.3],[165.6,134.6],[167.0,136.0],[168.5,137.4],[168.5,137.4]],[[168.5,137.4],[169.9,138.7],[171.4,140.1],[172.8,141.5],[174.3,142.8],[175.7,144.2],[177.2,145.5],[178.6,146.9],[180.1,148.3],[181.5,149.6],[181.5,149.6]],[[181.5,149.6],[183.0,151.0],[184.4,152.4],[185.9,153.7],[187.3,155.1],[188.8,156.4],[190.2,157.8],[191.7,159.2],[193.1,160.5],[194.6,161.9],[194.6,161.9]],[[194.6,161.9],[196.0,163.3],[197.5,164.6],[198.9,166.0],[200.4,167.3],[201.9,168.6],[203.4,169.9],[204.9,171.3],[206.4,172.6],[207.9,173.9],[207.9,173.9]],[[207.9,173.9],[209.3,175.2],[210.8,176.5],[212.3,177.8],[213.8,179.1],[215.3,180.4],[216.8,181.7],[218.3,183.0],[219.8,184.3],[221.3,185.6],[221.3,185.6]],[[221.3,185.6],[222.8,187.0],[224.3,188.3],[225.8,189.6],[227.3,190.9],[228.8,192.2],[230.3,193.5],[231.8,194.8],[233.3,196.1],[234.8,197.4],[235.1,197.7]],[[235.1,197.7],[236.6,199.1],[238.1,200.4],[239.6,201.7],[241.1,203.0],[242.5,204.4],[244.0,205.8],[245.4,207.1],[246.8,208.5],[248.3,209.9],[248.3,209.9]],[[248.3,209.9],[249.7,211.2],[251.2,212.6],[252.6,214.0],[254.1,215.4],[255.5,216.7],[256.9,218.1],[258.4,219.5],[259.8,220.8],[260.9,221.9]],[[260.9,221.9],[262.3,223.2],[263.8,224.6],[265.2,226.0],[266.7,227.3],[268.1,228.7],[269.5,230.1],[271.0,231.4],[272.4,232.8],[273.9,234.2],[273.9,234.2]],[[273.9,234.2],[275.3,235.5],[276.8,236.9],[278.2,238.3],[279.6,239.7],[281.1,241.1],[282.5,242.5],[283.9,243.9],[285.3,245.3],[286.7,246.7],[286.7,246.7]],[[286.7,246.7],[288.1,248.1],[289.5,249.5],[290.9,250.9],[292.3,252.3],[293.7,253.7],[295.1,255.1],[296.5,256.5],[297.9,257.9],[299.3,259.3],[299.3,259.3]],[[299.3,259.3],[300.7,260.7],[302.1,262.1],[303.5,263.5],[304.9,264.9],[306.3,266.3],[307.7,267.7],[309.1,269.1],[310.5,270.5],[311.9,271.9],[311.9,271.9]],[[311.9,271.9],[313.3,273.3],[314.7,274.7],[316.1,276.1],[317.5,277.5],[318.9,278.9],[320.4,280.3],[321.9,281.7],[323.4,283.0],[324.5,284.0]],[[324.5,284.0],[326.0,285.3],[327.5,286.6],[329.0,288.0],[330.5,289.3],[332.0,290.6],[333.4,292.0],[334.9,293.3],[336.4,294.6],[337.9,295.9],[337.9,295.9]],[[337.9,295.9],[339.4,297.3],[340.9,298.6],[342.4,299.9],[343.9,301.2],[345.4,302.6],[346.9,303.9],[348.4,305.2],[349.9,306.6],[351.4,307.9],[351.4,307.9]],[[351.4,307.9],[352.9,309.2],[354.4,310.5],[355.9,311.9],[357.3,313.2],[358.8,314.5],[360.3,315.9],[361.8,317.2],[363.3,318.5],[364.8,319.8],[364.8,319.8]],[[364.8,319.8],[366.3,321.2],[367.8,322.5],[369.3,323.8],[370.8,325.1],[372.3,326.5],[373.8,327.8],[375.3,329.1],[376.8,330.5],[378.3,331.8],[378.3,331.8]],[[378.3,331.8],[379.8,333.1],[381.2,334.4],[382.7,335.8],[384.2,337.1],[385.7,338.4],[387.2,339.8],[388.7,341.1],[390.2,342.4],[391.7,343.7],[391.7,343.7]],[[391.7,343.7],[393.2,345.1],[394.7,346.4],[396.2,347.7],[397.7,349.0],[399.2,350.4],[400.7,351.7],[402.2,353.0],[403.7,354.4],[405.1,355.7],[405.1,355.7]],[[405.1,355.7],[406.6,357.0],[408.1,358.3],[409.6,359.7],[411.1,361.0],[412.6,362.3],[414.1,363.7],[415.6,365.0],[417.1,366.3],[418.6,367.6],[418.6,367.6]],[[418.6,367.6],[420.1,369.0],[421.6,370.3],[423.1,371.6],[424.6,372.9],[426.1,374.3],[427.6,375.6],[429.0,376.9],[430.5,378.3],[431.7,379.3]],[[431.7,379.3],[433.2,380.6],[434.6,381.9],[436.1,383.2],[437.6,384.6],[439.1,385.9],[440.6,387.2],[442.1,388.5],[443.6,389.9],[445.1,391.2],[445.1,391.2]],[[445.1,391.2],[446.6,392.5],[448.1,393.9],[449.6,395.2],[451.1,396.5],[452.6,397.8],[454.1,399.2],[455.6,400.5],[457.1,401.8],[458.5,403.2],[458.5,403.2]],[[458.5,403.2],[460.0,404.5],[461.5,405.8],[463.0,407.1],[464.5,408.5],[466.0,409.8],[467.5,411.1],[469.0,412.4],[470.5,413.8],[472.0,415.1],[472.0,415.1]],[[472.0,415.1],[473.5,416.4],[475.0,417.8],[476.5,419.1],[478.0,420.4],[479.5,421.7],[481.0,423.1],[482.4,424.4],[483.9,425.7],[485.4,427.1],[485.4,427.1]],[[485.4,427.1],[486.9,428.4],[488.4,429.7],[489.9,431.0],[491.4,432.4],[492.9,433.7],[494.4,435.0],[495.9,436.3],[497.4,437.7],[498.9,439.0],[498.9,439.0]],[[498.9,439.0],[500.3,440.4],[501.7,441.8],[503.1,443.3],[504.4,444.8],[505.8,446.2],[507.1,447.7],[508.5,449.2],[509.9,450.6],[510.9,451.7]],[[510.9,451.7],[512.2,453.2],[513.6,454.7],[514.9,456.1],[516.3,457.6],[517.7,459.1],[519.0,460.5],[520.4,462.0],[521.7,463.5],[522.8,464.6]],[[522.8,464.6],[524.1,466.0],[525.5,467.5],[526.8,469.0],[528.2,470.4],[529.6,471.9],[530.9,473.4],[532.3,474.9],[533.6,476.3],[535.0,477.8],[535.0,477.8]],[[535.0,477.8],[536.3,479.3],[537.7,480.7],[539.1,482.2],[540.4,483.7],[541.8,485.1],[543.1,486.6],[544.5,488.1],[545.9,489.5],[546.9,490.6]],[[546.9,490.6],[548.2,492.1],[549.6,493.6],[551.0,495.0],[552.3,496.5],[553.7,498.0],[555.0,499.4],[556.4,500.9],[557.7,502.4],[558.8,503.5]],[[558.8,503.5],[560.1,504.9],[561.5,506.4],[562.8,507.9],[564.2,509.3],[565.6,510.8],[566.9,512.3],[568.3,513.7],[569.6,515.2],[570.7,516.3]],[[570.7,516.3],[572.0,517.8],[573.4,519.2],[574.7,520.7],[576.1,522.2],[577.4,523.6],[578.8,525.1],[580.2,526.6],[581.5,528.0],[582.9,529.5],[582.9,529.5]],[[582.9,529.5],[584.2,531.0],[585.6,532.4],[587.0,533.9],[588.3,535.4],[589.7,536.8],[591.0,538.3],[592.4,539.8],[593.8,541.2],[594.8,542.4]],[[594.8,542.4],[596.1,543.8],[597.5,545.3],[598.8,546.8],[600.2,548.2],[601.6,549.7],[602.9,551.2],[604.3,552.6],[605.6,554.1],[606.7,555.2]],[[606.7,555.2],[608.0,556.7],[609.4,558.1],[610.7,559.6],[612.1,561.1],[613.5,562.5],[614.8,564.0],[616.2,565.5],[617.5,566.9],[618.5,568.0]],[[618.5,568.0],[619.9,569.5],[621.3,571.0],[622.6,572.4],[624.0,573.9],[625.4,575.4],[626.8,576.8],[628.2,578.2],[629.6,579.6],[631.0,581.0],[631.0,581.0]],[[631.0,581.0],[632.4,582.4],[633.8,583.8],[635.2,585.2],[636.6,586.6],[638.0,588.0],[639.4,589.4],[640.8,590.8],[642.3,592.3],[643.3,593.3]],[[643.3,593.3],[644.7,594.7],[646.1,596.1],[647.5,597.5],[648.9,598.9],[650.4,600.4],[651.8,601.8],[653.2,603.2],[654.6,604.6],[656.0,606.0],[656.0,606.0]],[[656.0,606.0],[657.4,607.4],[658.8,608.8],[660.2,610.2],[661.6,611.6],[663.0,613.0],[664.4,614.4],[665.8,615.8],[667.3,617.3],[668.3,618.3]],[[668.3,618.3],[669.7,619.7],[671.1,621.1],[672.5,622.5],[673.9,623.9],[675.4,625.4],[676.8,626.8],[678.2,628.2],[679.6,629.6],[681.0,631.0],[681.0,631.0]],[[681.0,631.0],[682.4,632.4],[683.8,633.8],[685.2,635.2],[686.6,636.6],[688.0,638.0],[689.4,639.4],[690.8,640.8],[692.3,642.3],[693.3,643.3]],[[693.3,643.3],[694.7,644.7],[696.1,646.1],[697.5,647.5],[698.9,648.9],[700.4,650.3],[701.9,651.6],[703.4,652.9],[705.0,654.1],[706.5,655.4],[706.5,655.4]],[[706.5,655.4],[708.0,656.7],[709.6,658.0],[711.1,659.2],[712.6,660.5],[714.1,661.8],[715.7,663.1],[717.2,664.3],[718.7,665.6],[720.3,666.9],[720.6,667.2]],[[720.6,667.2],[722.2,668.5],[723.7,669.7],[725.2,671.0],[726.8,672.3],[728.3,673.6],[729.8,674.8],[731.3,676.1],[732.9,677.4],[734.4,678.7],[734.4,678.7]],[[734.4,678.7],[735.9,679.9],[737.5,681.2],[739.0,682.5],[740.5,683.8],[742.0,685.0],[743.6,686.3],[745.1,687.6],[746.6,688.9],[748.2,690.1],[748.2,690.1]],[[748.2,690.1],[749.7,691.4],[751.2,692.7],[752.7,693.9],[754.3,695.2],[755.8,696.5],[757.3,697.8],[758.9,699.0],[760.3,700.4],[761.5,701.9],[761.8,702.3]],[[761.8,702.3],[763.1,703.8],[764.3,705.4],[765.5,706.9],[766.8,708.5],[768.0,710.0],[769.2,711.5],[770.5,713.1],[771.7,714.6],[772.6,715.8]],[[772.6,715.8],[773.8,717.3],[775.1,718.8],[776.3,720.4],[777.5,721.9],[778.8,723.5],[780.0,725.0],[781.5,726.3],[783.0,727.7],[784.4,729.0],[784.4,729.0]],[[784.4,729.0],[785.9,730.3],[787.4,731.7],[788.9,733.0],[790.4,734.3],[791.9,735.7],[793.3,737.0],[794.8,738.3],[796.3,739.7],[797.8,741.0],[797.8,741.0]],[[797.8,741.0],[799.3,742.3],[800.7,743.7],[802.2,745.0],[803.7,746.3],[805.2,747.7],[806.7,749.0],[808.1,750.3],[809.6,751.7],[810.7,752.7]],[[810.7,752.7],[812.2,754.0],[813.7,755.3],[815.2,756.7],[816.7,758.0],[818.1,759.3],[819.6,760.7],[821.1,762.0],[822.6,763.3],[824.1,764.7],[824.1,764.7]],[[824.1,764.7],[825.6,766.0],[827.0,767.3],[828.5,768.7],[830.0,770.0],[831.3,771.5],[832.5,773.0],[833.8,774.6],[835.1,776.1],[836.3,777.6],[836.3,777.6]],[[836.3,777.6],[837.6,779.1],[838.9,780.6],[840.1,782.2],[841.4,783.7],[842.7,785.2],[843.9,786.7],[845.2,788.2],[846.5,789.7],[847.4,790.9]],[[847.4,790.9],[848.7,792.4],[849.9,793.9],[851.2,795.4],[852.5,797.0],[853.7,798.5],[855.0,800.0],[856.1,801.6],[857.2,803.3],[858.3,804.9],[858.3,804.9]],[[858.3,804.9],[859.4,806.6],[860.6,808.2],[861.7,809.9],[862.8,811.5],[863.9,813.2],[865.0,814.8],[866.1,816.4],[867.2,818.1],[868.1,819.3]],[[868.1,819.3],[869.2,821.0],[870.3,822.6],[871.4,824.3],[872.5,825.9],[873.6,827.5],[874.7,829.2],[875.8,830.8],[876.9,832.5],[877.8,833.7]],[[877.8,833.7],[878.9,835.4],[880.0,837.0],[880.9,838.8],[881.8,840.5],[882.7,842.3],[883.6,844.0],[884.5,845.8],[885.4,847.6],[885.9,848.4]]],"sites":{"tulare":[130.7,99.2],"fisher":[255.9,217.1],"emado":[359.6,315.2],"bailey":[472.0,415.1],"laguna":[613.8,562.9],"bailey_rd":[488.0,429.4],"tilton":[886.1,848.9]}};
 const $=id=>document.getElementById(id);
@@ -304,8 +365,8 @@ const candidates = {
   11: "该热点段自然覆盖 45%，建设用地 17%，且靠近已制图保护地。可调查是否存在独立移动路径，或能否与 Fisher Creek 涵洞改造及导向围栏衔接。",
   25: "该段靠近 Richmond 大道，得分 0.605，自然覆盖 36%。可调查两侧是否存在独立移动路径。",
   28: "该段在 Richmond 大道以南，自然覆盖 46%。可调查植被能否接通公路两侧的栖息地，以及能否支持一条独立移动路径。",
-  44: "最初参照 Laguna 示意标记初筛，配准后确认实际位于 Live Oak 附近。自然覆盖 53%，建设用地 23%。",
-  45: "最初参照 Laguna 示意标记初筛，配准后确认实际位于 Live Oak 附近。自然覆盖 63%，建设用地 21%。"
+  44: "位于 Live Oak 附近。自然覆盖 53%，建设用地 23%。",
+  45: "位于 Live Oak 附近。自然覆盖 63%，建设用地 21%。"
 };
 const candidateNames = {
   11: "Emado 大道北侧",
@@ -316,7 +377,6 @@ const candidateNames = {
 };
 // Horizontal positions on Figures 4 and 5 at 1,800 px page height, paired with
 // radial miles from TIGERweb centerline intersections (UTM Zone 10N).
-const BAILEY_RADIAL_MI = 1.81929;
 const figure4Anchors = [[238, 0], [491, 1.39015], [555, BAILEY_RADIAL_MI],
   [661, 2.53971], [745, 3.01496], [1146, 5.32494]];
 const figure5Anchors = [[248, 0], [473, 1.39015], [549, BAILEY_RADIAL_MI],
@@ -350,7 +410,7 @@ const assessments = {
   tulare: "拟建下穿中依据最强。位置在有记录的碰撞热点，可连接 Tulare Hill 和 Coyote Creek。",
   fisher: "动物使用既有涵洞的记录支持改造。路侧低分进一步说明需评估并恢复两侧接近路径。",
   emado: "走廊尺度的证据支持在热点中段建设通道。配准后 Emado 路口约在径向 1.39 英里，应在确定入口前调查路口以南的道路两侧。",
-  laguna: "主要碰撞热点以外的南段连通项目。配准后 Laguna 路口约在径向 2.54 英里。第 44–45 段是与旧示意标记做过比较的 Live Oak 附近路段。"
+  laguna: "主要碰撞热点以外的南段连通项目。配准后 Laguna 路口约在径向 2.54 英里。"
 };
 const rows = D.score.map((score, i) => ({
   bin: i + 1, mi_start: i * BIN, score, ndvi: D.ndvi[i],
@@ -403,7 +463,7 @@ function renderDetail() {
     <dl class="kv">
       <dt>尺寸</dt><dd>${esc(site.size)}</dd>
       <dt>价格（2016 年估算）</dt><dd>${esc(site.cost)}</dd>
-      <dt>位置</dt><dd>~${site.mi} 英里（原示意位置，未经设施坐标配准）</dd>
+      <dt>位置</dt><dd>${site.unverified ? "位置未核实 · " : ""}约径向 ${site.mi.toFixed(2)} 英里；${esc(site.positionBasis)}</dd>
       <dt>标记所在路段分数</dt><dd>${rows[selected].score.toFixed(2)} （第 ${rows[selected].bin} 段；全线均值 ${mean(D.score).toFixed(2)}）</dd>
     </dl>
     ${assessments[site.id] ? `<p><strong>初筛判断</strong><br>${assessments[site.id]}</p>` : ""}
@@ -435,7 +495,7 @@ const tabs = METRICS.map(item => button($("metric"), item.l, "", () => {
   metric = item;
   refresh();
 }));
-const cells = rows.map((p, i) => button($("strip"), "", `cell${p.mi_start < BAILEY_RADIAL_MI ? " hot" : ""}`, () => selectBin(i, null, true)));
+const cells = rows.map((p, i) => button($("strip"), "", `cell${p.bin <= hotspotCount ? " hot" : ""}`, () => selectBin(i, null, true)));
 const siteButtons = sites.map(site => button($("strip-sites"), site.name, "action", () => selectBin(siteIndex(site), site.id, true)));
 
 function refresh() {
@@ -546,6 +606,14 @@ async function loadMap(corridorData) {
     maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
   });
   map = L.map("map", {layers: [imagery], scrollWheelZoom: false}).setView([37.16, -121.68], 12);
+  const mapElement = map.getContainer();
+  mapElement.addEventListener("click", event => {
+    if (!event.target.closest(".leaflet-control")) map.scrollWheelZoom.enable();
+  });
+  mapElement.addEventListener("mouseleave", () => map.scrollWheelZoom.disable());
+  mapElement.addEventListener("focusout", event => {
+    if (!mapElement.contains(event.relatedTarget)) map.scrollWheelZoom.disable();
+  });
   layerControl = L.control.layers({"Esri World Imagery": imagery, OpenStreetMap: streets}).addTo(map);
   L.control.scale({imperial: true}).addTo(map);
   map.createPane("selection");
@@ -565,7 +633,7 @@ async function loadMap(corridorData) {
     const createShape = options => isPolygon
       ? L.geoJSON(feature, {style: options, pane: options.pane, interactive: options.interactive})
       : L.polyline(line, options);
-    if (p.mi_start < BAILEY_RADIAL_MI) {
+    if (p.bin <= hotspotCount) {
       createShape({color: "#e08a4c", weight: isPolygon ? 4 : 12, dashArray: "4 6",
         fill: false, interactive: false}).addTo(corridor);
     }
@@ -616,7 +684,30 @@ async function loadMap(corridorData) {
   layerControl.addOverlay(candidateLayer, "初筛候选段");
   candidateLayer.on("add remove", renderDetail);
 
-  const landmarks = L.layerGroup();
+  map.createPane("routeLabels");
+  map.getPane("routeLabels").style.zIndex = 440;
+  map.getPane("routeLabels").style.pointerEvents = "none";
+
+  const routeLabel = (point, label, className) => L.marker(point, {
+    pane: "routeLabels", keyboard: false, interactive: false,
+    icon: L.divIcon({
+      className: `map-annotation ${className}`, html: `<span>${esc(label)}</span>`,
+      iconSize: [0, 14], iconAnchor: className === "map-mile" ? [7, 7] : [0, 7]
+    })
+  });
+
+  const ticks = L.layerGroup().addTo(map);
+  for (let mile = 0; mile <= rows.length * BIN; mile++) {
+    // Interior ticks use the bin starting at that mile. The end tick uses
+    // the last bin centroid because no bin starts at the corridor end.
+    const index = Math.min(rows.length - 1, Math.floor(mile / BIN));
+    const feature = features.get(rows[index].bin);
+    if (!mapLayers[index].isPolygon) continue;
+    const point = polygonCenter(feature.geometry, mapLayers[index].path.getBounds());
+    routeLabel(point, `${mile} 英里`, "map-mile").addTo(ticks);
+  }
+
+  const landmarks = L.layerGroup().addTo(map);
   [
     ["Metcalf Rd", 0, 37.226434, -121.751149],
     ["Emado Ave", 1.39, 37.211558, -121.734129],
@@ -625,8 +716,9 @@ async function loadMap(corridorData) {
     ["Richmond Ave", 3.01, 37.193329, -121.715425],
     ["Live Oak Ave", 5.32, 37.167437, -121.688838]
   ].forEach(([name, mile, lat, lon]) => {
-    L.circleMarker([lat, lon], {radius: 5, color: "#13242e", fillColor: "#fff",
-      fillOpacity: 1, weight: 2}).bindTooltip(`${name} · ≈${mile.toFixed(2)} 径向英里`).addTo(landmarks);
+    routeLabel([lat, lon], name, "map-landmark").addTo(landmarks);
+    L.circleMarker([lat, lon], {radius: 3, color: "#13242e", fillColor: "#fff",
+      fillOpacity: 1, weight: 1}).bindTooltip(`${name} · ≈${mile.toFixed(2)} 径向英里`).addTo(landmarks);
   });
   layerControl.addOverlay(landmarks, "已配准的道路地标");
 
@@ -645,8 +737,8 @@ async function loadMap(corridorData) {
 
 
   $("map-status").textContent = missingPolygons
-    ? `示意预览：导出中有 ${missingPolygons} 段缺少多边形，使用旧草图近似显示线和设施位置。分数来自分析导出。`
-    : "设施标记沿用原示意位置。热点轮廓包含与 Metcalf 至 Bailey 区间相交的分析段（约径向 0–1.82 英里）。";
+    ? `近似预览：导出中有 ${missingPolygons} 段缺少多边形，以近似线条与设施位置显示。分数来自分析导出。`
+    : "设施标记依据报告描述近似定位。热点轮廓包含与 Metcalf 至 Bailey 区间相交的分析段（约径向 0–1.82 英里）。";
   showOverview();
   refresh();
   renderDetail();
@@ -777,7 +869,7 @@ function renderSensitivity() {
     .map(site => scoreRow(rows[siteIndex(site)].bin, site.name, types[site.type])).join("");
   const candidateRows = Object.entries(candidateNames).map(([bin, name]) => scoreRow(Number(bin), name)).join("");
   const benchmarkRows = [7, 3].map(bin => scoreRow(bin, "Tulare Hill 附近")).join("");
-  $("sensitivity-results").innerHTML = `<p class="note">报告设施分数对应原示意标记所在路段。候选地名表示大致位置。</p>
+  $("sensitivity-results").innerHTML = `<p class="note">报告设施分数对应按报告描述近似定位的标记所在路段。候选地名表示大致位置。</p>
     <table class="sensitivity-table" aria-label="2019 年和 2026 年地点分数与排名">
     <thead><tr><th scope="col">地点</th><th scope="col">2019</th>
     <th scope="col">2026</th><th scope="col">变化</th></tr></thead>
@@ -809,6 +901,20 @@ $("score-scheme").addEventListener("change", renderSensitivity);
 $("language-switch").addEventListener("click", event => {
   event.currentTarget.hash = location.hash;
 });
+function revealLinkedSection() {
+  let target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  let revealed = false;
+  for (let node = target; node; node = node.parentElement) {
+    if (node.tagName === "DETAILS" && !node.open) {
+      node.open = true;
+      revealed = true;
+    }
+  }
+  if (revealed) requestAnimationFrame(() => target.scrollIntoView());
+}
+window.addEventListener("hashchange", revealLinkedSection);
+revealLinkedSection();
 configureEarthEngineApp();
 refresh();
 renderDetail();

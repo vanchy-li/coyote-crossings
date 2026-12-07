@@ -21,6 +21,7 @@
 .map-annotation span{display:inline-block;background:#fbfbf2;border-radius:3px;padding:1px 4px;box-shadow:0 0 0 1px #13242e4d}
 .map-mile span{transform:translateX(-100%)}
 .map-landmark span{margin-left:6px}
+.compact-labels .map-landmark{display:none}
 @media(max-width:480px){.map-annotation{font-size:9px}.key-findings{font-size:.94rem}}
 
 /* VOICE work: a planning sketch for a conservation agency
@@ -241,7 +242,6 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
     <h3>Method in Google Earth Engine</h3>
     <p>Mile 0 is the intersection of Monterey Road and Metcalf Road. The 64 bins extend to approximately radial mile 8 near Tilton Avenue. Each bin is the 150 m buffer on either side of Monterey Road intersected with a 1/8-mile annulus around the starting point. Miles represent straight-line distance from the intersection, not distance travelled along the road.</p>
     <p>The score averages normalized June–September 2026 median Sentinel-2 NDVI (SCL cloud mask), natural cover share from ESA WorldCover v200 (tree, shrub and grass), and WDPA protected-area proximity based on distance capped at 5 km. The historical Metcalf–Bailey hotspot extends to approximately radial mile 1.82. The summary uses an unweighted mean of complete bins for the hotspot (bins 1–15) and the rest of the corridor (bins 16–64).</p>
-    <p class="note">The screening score gives equal weight to normalized summer NDVI, natural cover and protected-area proximity.</p>
     <details class="section-disclosure" id="score-components">
       <summary>Why these components?</summary>
     <p>The score uses a <a href="https://doi.org/10.1111/1467-9671.00035">GIS weighted linear combination</a> for preliminary screening. Summer NDVI measures greenness and is scaled from 0 to 1 using the minimum and maximum across the 64 bins. Natural cover is the fraction of each bin occupied by trees, shrubs and grass. Protected-area proximity is 1 minus the bin’s mean distance to mapped protected land, capped at 5 km and divided by 5 km.</p>
@@ -349,13 +349,13 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
     <li>Santa Clara County Wildlife Corridor Technical Working Group, Coyote Valley Subcommittee. 2019. <a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf"><cite>Recommendations to reduce wildlife-vehicle collisions on the Monterey Road corridor in Coyote Valley, Santa Clara County.</cite></a> Santa Clara County Wildlife Corridor Technical Working Group, San Jose, CA. 38 p.</li>
     <li>Contains modified Copernicus Sentinel data (2019, 2026), processed in Google Earth Engine.</li>
     <li>ESA WorldCover 10 m v200 (Zanaga et al.), licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
-    <li>UNEP-WCMC and IUCN ([待确认：年份]). Protected Planet: The World Database on Protected Areas (WDPA) [待确认：版本月份/年份]. Cambridge, UK: UNEP-WCMC and IUCN. Available at <a href="https://www.protectedplanet.net/">www.protectedplanet.net</a>. Used for non-commercial analysis; only derived distances are shown.</li>
+    <li>UNEP-WCMC and IUCN (2026). Protected Planet: The World Database on Protected Areas (WDPA). Accessed December 2026 via Google Earth Engine (WCMC/WDPA/current). Cambridge, UK: UNEP-WCMC and IUCN. Available at <a href="https://www.protectedplanet.net/">www.protectedplanet.net</a>. Used for non-commercial analysis; only derived distances are shown.</li>
     <li>U.S. Census Bureau TIGER/Line roads (2016), public domain. Used for the analysis corridor as TIGER/2016/Roads in Earth Engine.</li>
     <li><a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer">Census TIGERweb road centerlines</a> for historical alignment.</li>
     <li>CPAD 2026a Holdings: <a href="https://calands.org/cpad/">GreenInfo Network</a>.</li>
     <li>Basemaps: <a href="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer">Esri World Imagery</a> and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors (ODbL)</a>.</li>
   </ul>
-  <p class="note">Crossing markers are approximate placements based on the report and road landmarks. The site details identify unverified locations. Bins are distance rings from the Metcalf intersection, so they follow the road closely only because it runs nearly straight. Costs are the report's 2016 preliminary estimates. Analysis and sketch by Vanchy (Weizhi) Li, Clark University.</p>
+  <p class="note">Crossing markers are approximate placements based on the report and road landmarks. The site details identify unverified locations. Bins are distance rings from the Metcalf intersection, so they follow the road closely only because it runs nearly straight. Costs are the report's 2016 preliminary estimates. Analysis and design by Vanchy (Weizhi) Li, Clark University.</p>
 </div></section>
 
 <footer class="band" style="padding-top:0"><div class="wrap"><p class="note"><span lang="en">Last updated: December 2026</span></p></div></footer>
@@ -383,7 +383,7 @@ const stats = [
   [mean(hotspotScores).toFixed(3), "Metcalf–Bailey mean (bins 1–15)"],
   [mean(otherScores).toFixed(3), "Mean for all other bins (16–64)"],
   [Math.min(...hotspotScores).toFixed(2), "Hotspot minimum · bin 14 (radial mi 1.625)"],
-  [String(D.score.length), "1/8-mile bins scored"]
+  ["11 · 44", "First field priorities (bins)"]
 ];
 // Put the pin at the midpoint mile of the nearest whole bin on the stated side.
 const adjacentBinMidpoint = (intersection, direction) =>
@@ -395,7 +395,7 @@ const fisherEstimate = (302 - 238) / (491 - 238) * EMADO_RADIAL_MI;
 // Emado: first full bin south of 1.39. Bailey: first full bin north of 1.82.
 // Laguna: first full bin south of 2.54. The report gives directions, not surveyed pins.
 const sites=[
- {id:"tulare",name:"Tulare Hill",mi:0.5,unverified:true,type:"under",size:"15′ H × 150′ W (minimum 100′ wide)",cost:"TBD",note:"Connects Tulare Hill to the Coyote Creek corridor at the north end of the valley.",positionBasis:"The 0.50 mi estimate is within the Tulare Hill reach shown in Figure 4."},
+ {id:"tulare",name:"Tulare Hill",mi:0.5,unverified:true,type:"under",size:"15′ H × 150′ W (minimum 100′ wide)",cost:"Not yet estimated",note:"Connects Tulare Hill to the Coyote Creek corridor at the north end of the valley.",positionBasis:"The 0.50 mi estimate is within the Tulare Hill reach shown in Figure 4."},
  {id:"fisher",name:"Fisher Creek",mi:fisherEstimate,unverified:true,type:"culvert",size:"Retrofit to 15′ H × 40′ W (minimum 30′ wide)",cost:"$1.3M–$1.5M",note:"The only existing undercrossing. Not designed for wildlife; used by some species. Interim fix: restore adjacent habitat, improve the outlet and rip-rap. A bobcat (B11F) was killed near here after four successful crossings.",positionBasis:"The creek location is estimated from Figure 4 by interpolation between Metcalf and Emado."},
  {id:"emado",name:"South of Emado Ave",mi:adjacentBinMidpoint(EMADO_RADIAL_MI, 1),type:"under",size:"15′ H × 40′ W (report table also lists 150′)",cost:"$1.3M–$2M",note:"Mid-reach underpass inside the highest-roadkill section.",positionBasis:"Bin 13 is the first whole bin south of the registered Emado intersection (1.39 radial mi)."},
  {id:"bailey",name:"North of Bailey Ave",mi:adjacentBinMidpoint(BAILEY_RADIAL_MI, -1),type:"over",size:"Overpass about 150′ wide",cost:"$10M–$25M",note:"The only proposed overcrossing, for animals that avoid underpasses. Focal species: mountain lion, also deer, bobcat, coyote, fox, badger.",positionBasis:"Bin 14 is the first whole bin north of the registered Bailey intersection (1.82 radial mi)."},
@@ -520,7 +520,7 @@ function renderDetail() {
         ? `Position unverified · ≈${site.mi.toFixed(2)} radial mi (estimated)`
         : `≈${site.mi.toFixed(2)} radial mi, placed from report description relative to registered intersection (approximate)`
       }. ${esc(site.positionBasis)}</dd>
-      <dt>Score at marker bin</dt><dd>${rows[selected].score.toFixed(2)} (bin ${rows[selected].bin}; route mean ${mean(D.score).toFixed(2)})</dd>
+      <dt>Score at marker bin</dt><dd>${rows[selected].score.toFixed(2)} (bin ${rows[selected].bin}; corridor mean ${mean(D.score).toFixed(2)})</dd>
     </dl>
     ${assessments[site.id] ? `<p><strong>Screening assessment</strong><br>${assessments[site.id]}</p>` : ""}
     <p class="note">Interim actions in the report: signage, lower speed limit, removing the anti-glare fence on the median and widening median gaps at Metcalf, Blanchard and Bailey.</p>`;
@@ -770,8 +770,8 @@ async function loadMap(corridorData) {
   });
 
   [
-    ["under", "Proposed undercrossings"],
-    ["over", "Proposed overcrossing"],
+    ["under", "Proposed underpasses"],
+    ["over", "Proposed overpass"],
     ["culvert", "Existing culvert"]
   ].forEach(([type, label]) => {
     const group = L.layerGroup().addTo(map);
@@ -860,6 +860,9 @@ async function loadMap(corridorData) {
     L.circleMarker([lat, lon], {radius: 3, color: "#13242e", fillColor: "#fff",
       fillOpacity: 1, weight: 1}).bindTooltip(`${name} · ≈${mile.toFixed(2)} radial mi`).addTo(landmarks);
   });
+  const tidyLabels = () => map.getContainer().classList.toggle("compact-labels", map.getContainer().clientWidth < 600 && map.getZoom() < 14);
+  map.on("zoomend resize", tidyLabels);
+  tidyLabels();
   layerControl.addOverlay(landmarks, "Registered road landmarks");
 
   history.forEach(({label, color, anchors, positions, radius, weight}) => {

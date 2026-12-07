@@ -21,6 +21,7 @@
 .map-annotation span{display:inline-block;background:#fbfbf2;border-radius:3px;padding:1px 4px;box-shadow:0 0 0 1px #13242e4d}
 .map-mile span{transform:translateX(-100%)}
 .map-landmark span{margin-left:6px}
+.compact-labels .map-landmark{display:none}
 @media(max-width:480px){.map-annotation{font-size:9px}.key-findings{font-size:.94rem}}
 
 /* VOICE work: a planning sketch for a conservation agency
@@ -241,7 +242,6 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
     <h3>Google Earth Engine 分析方法</h3>
     <p>以蒙特雷公路与 Metcalf 路的交叉口为起点。64 个路段延伸至约 8 径向英里处的 Tilton 大道一带。每个路段是道路两侧各 150 米缓冲区与以起点为圆心、宽 1/8 英里的距离环相交所得。英里数表示距起点的直线距离。</p>
     <p>得分取三项均值：归一化的 2026 年 6–9 月 Sentinel-2 NDVI 中值（SCL 云掩膜）、ESA WorldCover v200 的自然覆盖比例（乔木、灌木和草地）、WDPA 保护地邻近度（距离上限 5 公里）。历史路杀热点从 Metcalf 延伸至约径向 1.82 英里处的 Bailey。页首均值比较热点内第 1–15 段与其余第 16–64 段，按完整路段等权计算。</p>
-    <p class="note">初筛分数对归一化夏季 NDVI、自然覆盖及保护地邻近度等权平均。</p>
     <details class="section-disclosure" id="score-components">
       <summary>评分依据</summary>
     <p>本项目使用 <a href="https://doi.org/10.1111/1467-9671.00035">GIS 加权线性组合</a> 进行初筛。夏季 NDVI 衡量植被绿度，按 64 个路段内的最小值和最大值缩放到 0–1。自然覆盖是各段中乔木、灌木和草地的面积比例。保护地邻近度等于 1 减去该段到已制图保护地的平均距离与 5 公里之比，距离上限为 5 公里。</p>
@@ -349,13 +349,13 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
     <li>Santa Clara County Wildlife Corridor Technical Working Group, Coyote Valley Subcommittee. 2019. <a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf"><cite>Recommendations to reduce wildlife-vehicle collisions on the Monterey Road corridor in Coyote Valley, Santa Clara County.</cite></a> Santa Clara County Wildlife Corridor Technical Working Group, San Jose, CA. 38 p.</li>
     <li>含经修改的 Copernicus Sentinel 数据（2019、2026 年），在 Google Earth Engine 中处理。</li>
     <li>ESA WorldCover 10 米 v200（Zanaga 等），采用 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 许可。</li>
-    <li>UNEP-WCMC 与 IUCN（[待确认：年份]）。Protected Planet：世界保护地数据库（WDPA）[待确认：版本月份/年份]。英国剑桥：UNEP-WCMC 与 IUCN。来源：<a href="https://www.protectedplanet.net/">www.protectedplanet.net</a>。用于非商业分析，仅展示派生距离。</li>
+    <li>UNEP-WCMC 与 IUCN（2026）。Protected Planet：世界保护地数据库（WDPA）。2026 年 12 月通过 Google Earth Engine（WCMC/WDPA/current）获取。英国剑桥：UNEP-WCMC 与 IUCN。来源：<a href="https://www.protectedplanet.net/">www.protectedplanet.net</a>。用于非商业分析，仅展示派生距离。</li>
     <li>美国人口普查局 TIGER/Line 道路（2016 年），属公有领域。分析走廊使用 Earth Engine 中的 TIGER/2016/Roads。</li>
     <li><a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer">美国人口普查局 TIGERweb 道路中心线</a>用于历史记录配准。</li>
     <li>CPAD 2026a Holdings：<a href="https://calands.org/cpad/">GreenInfo Network</a>。</li>
     <li>底图：<a href="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer">Esri World Imagery</a>和 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者（ODbL）</a>。</li>
   </ul>
-  <p class="note">设施标记依据报告位置描述及道路地标定位，为近似位置。未核实的地点在详情中注明。分析段是以 Metcalf 路口为圆心的距离环，与近乎笔直的公路大致对应。费用为报告所引 2016 年初步估算。分析及制图：克拉克大学 Vanchy（Weizhi）Li。</p>
+  <p class="note">设施标记依据报告位置描述及道路地标定位，为近似位置。未核实的地点在详情中注明。分析段是以 Metcalf 路口为圆心的距离环，与近乎笔直的公路大致对应。费用为报告所引 2016 年初步估算。分析与设计：克拉克大学 Vanchy（Weizhi）Li。</p>
 </div></section>
 
 <footer class="band" style="padding-top:0"><div class="wrap"><p class="note">最后更新：2026 年 12 月 · <span lang="en">Last updated: December 2026</span></p></div></footer>
@@ -383,7 +383,7 @@ const stats = [
   [mean(hotspotScores).toFixed(3), "Metcalf–Bailey 热点均值（第 1–15 段）"],
   [mean(otherScores).toFixed(3), "其余路段均值（第 16–64 段）"],
   [Math.min(...hotspotScores).toFixed(2), "热点最低分 · 第 14 段（起点为径向 1.625 英里）"],
-  [String(D.score.length), "个 1/8 英里分析段"]
+  ["11 · 44", "优先实地踏查路段"]
 ];
 // Put the pin at the midpoint mile of the nearest whole bin on the stated side.
 const adjacentBinMidpoint = (intersection, direction) =>
@@ -395,7 +395,7 @@ const fisherEstimate = (302 - 238) / (491 - 238) * EMADO_RADIAL_MI;
 // Emado: first full bin south of 1.39. Bailey: first full bin north of 1.82.
 // Laguna: first full bin south of 2.54. The report gives directions, not surveyed pins.
 const sites=[
- {id:"tulare",name:"Tulare Hill",mi:0.5,unverified:true,type:"under",size:"高 15 英尺 × 宽 150 英尺（最窄 100 英尺）",cost:"待定",note:"连接谷地北端的 Tulare Hill 与 Coyote Creek 廊道。",positionBasis:"0.50 英里为报告图 4 中 Tulare Hill 路段范围内的估计位置。"},
+ {id:"tulare",name:"Tulare Hill",mi:0.5,unverified:true,type:"under",size:"高 15 英尺 × 宽 150 英尺（最窄 100 英尺）",cost:"尚未估算",note:"连接谷地北端的 Tulare Hill 与 Coyote Creek 廊道。",positionBasis:"0.50 英里为报告图 4 中 Tulare Hill 路段范围内的估计位置。"},
  {id:"fisher",name:"Fisher Creek",mi:fisherEstimate,unverified:true,type:"culvert",size:"改造后高 15 英尺 × 宽 40 英尺（最窄 30 英尺）",cost:"$1.3M–$1.5M",note:"唯一现有的下穿通道。最初设计未考虑野生动物，但已有部分物种使用。短期措施包括恢复邻近栖息地，改善出口及块石护砌。曾有一只山猫（B11F）成功穿越四次后在附近遭车辆撞死。",positionBasis:"根据报告图 4，在 Metcalf 与 Emado 锚点之间插值得到溪流交点的估计位置。"},
  {id:"emado",name:"Emado 大道南侧",mi:adjacentBinMidpoint(EMADO_RADIAL_MI, 1),type:"under",size:"高 15 英尺 × 宽 40 英尺（报告表格另列 150 英尺）",cost:"$1.3M–$2M",note:"报告拟在路杀最集中的区间内设置这座下穿通道。",positionBasis:"第 13 段是 Emado 配准路口（径向 1.39 英里）以南的第一个完整路段。"},
  {id:"bailey",name:"Bailey 大道北侧",mi:adjacentBinMidpoint(BAILEY_RADIAL_MI, -1),type:"over",size:"上跨桥宽约 150 英尺",cost:"$10M–$25M",note:"唯一拟建的上跨通道，服务可能回避下穿的动物。重点物种为美洲狮，也考虑鹿、山猫、郊狼、狐狸和獾。",positionBasis:"第 14 段是 Bailey 配准路口（径向 1.82 英里）以北的第一个完整路段。"},
@@ -860,6 +860,9 @@ async function loadMap(corridorData) {
     L.circleMarker([lat, lon], {radius: 3, color: "#13242e", fillColor: "#fff",
       fillOpacity: 1, weight: 1}).bindTooltip(`${name} · ≈${mile.toFixed(2)} 径向英里`).addTo(landmarks);
   });
+  const tidyLabels = () => map.getContainer().classList.toggle("compact-labels", map.getContainer().clientWidth < 600 && map.getZoom() < 14);
+  map.on("zoomend resize", tidyLabels);
+  tidyLabels();
   layerControl.addOverlay(landmarks, "已配准的道路地标");
 
   history.forEach(({label, color, anchors, positions, radius, weight}) => {

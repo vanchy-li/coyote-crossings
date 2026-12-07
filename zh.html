@@ -21,7 +21,7 @@
 .map-annotation span{display:inline-block;background:#fbfbf2;border-radius:3px;padding:1px 4px;box-shadow:0 0 0 1px #13242e4d}
 .map-mile span{transform:translateX(-100%)}
 .map-landmark span{margin-left:6px}
-@media(max-width:480px){#map{height:360px}.map-annotation{font-size:9px}.key-findings{font-size:.94rem}}
+@media(max-width:480px){.map-annotation{font-size:9px}.key-findings{font-size:.94rem}}
 
 /* VOICE work: a planning sketch for a conservation agency
    IDEA a linear-referencing strip map, the kind road ecologists use to index a corridor
@@ -63,6 +63,7 @@ h1{font-weight:800;font-size:clamp(30px,4.6vw,48px);line-height:1.05;letter-spac
 .method-explorer select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;margin-left:6px;padding:4px 8px}
 .method-explorer .kv{grid-template-columns:minmax(0,1fr) auto;max-width:420px}
 .method-explorer summary{cursor:pointer}
+.table-scroll{max-width:100%;min-width:0;overflow-x:auto}
 .sensitivity-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(12px,2vw,15px);line-height:1.35}
 .sensitivity-table th,.sensitivity-table td{padding:8px 4px;border-bottom:1px solid var(--rule);text-align:left}
 .sensitivity-table td small{display:block;color:var(--mute);font-size:inherit}
@@ -126,6 +127,8 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
 #read:empty{display:none}
 @media(max-width:820px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:650px){
+  .map{height:60vh;height:60svh}
+  .table-scroll .sensitivity-table{min-width:420px}
   .strip-cells{grid-template-columns:repeat(16,minmax(0,1fr));row-gap:7px;padding:0}
   .strip-cells::before{display:none}
   .cell{height:30px;border-bottom:4px solid transparent}
@@ -143,7 +146,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="彩色分析段表示蒙特雷公路的路侧栖息地分数。">
-<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f7a3a'/%3E%3Cpath d='M7 28 22 4' stroke='%23fbfbf2' stroke-width='8'/%3E%3Cpath d='M7 28 22 4' stroke='%2313242e' stroke-width='2' stroke-dasharray='3 3'/%3E%3C/svg%3E">
 </head>
 <body>
 
@@ -175,12 +178,13 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
         <div class="ramp"><span id="lo"></span><i id="rampbar" aria-hidden="true"></i><span id="hi"></span></div>
         </div>
         <div class="legend">
-          <span><i style="border:2px dashed var(--brown);border-radius:2px"></i>约 78% 的已记录路杀集中在此（Metcalf 至 Bailey）</span>
+          <span><i style="border:2px dashed var(--brown);border-radius:2px"></i>有记录的路杀热点（Metcalf 至 Bailey）</span>
           <span><b class="symbol"></b>拟建下穿</span>
           <span><b class="symbol over"></b>拟建上跨</span>
           <span><b class="symbol culvert"></b>既有涵洞</span>
           <span><b class="symbol candidate"></b>初筛候选</span>
         </div>
+        <p class="status">CPAD 图层展示已制图的保护地。地图上的分数仍以 WDPA 为准。 <a href="https://www.protectedplanet.net/">WDPA 来源：UNEP-WCMC 和 IUCN／Protected Planet</a> · <a href="https://calands.org/cpad/">CPAD 2026a: GreenInfo Network</a></p>
       </section>
       <div id="drop" class="map-tools">
         <button class="action" id="overview" type="button">查看全线</button>
@@ -201,7 +205,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
   </div>
   <h2>按距离排列的路段条带图</h2>
   <div class="card strip-card">
-    <div class="strip-labels"><span>Metcalf 路 · 0 英里</span><span>Bailey 大道 · 约 1.82 径向英里</span><span>Tilton 大道 · 8 英里</span></div>
+    <div class="strip-labels"><span>Metcalf 路 · 0 英里</span><span>Bailey 大道 · 约 1.82 径向英里</span><span>Tilton 大道 · 约 8 径向英里</span></div>
     <div id="strip" class="strip-cells" role="group" aria-label="按距离排序的 64 个路段"></div>
     <div id="strip-sites" class="strip-sites" role="group" aria-label="穿越设施"></div>
   </div>
@@ -230,7 +234,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
     <p><a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf#page=21">2019 年报告，图 4、5、8</a> · <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer">美国人口普查局 TIGERweb 道路中心线</a></p>
     </details>
     <h3>Google Earth Engine 分析方法</h3>
-    <p>以 Monterey Road 与 Metcalf Road 的交叉口为起点。64 个路段延伸至约 8 英里处的 Tilton Avenue 一带。每个路段是道路两侧各 150 米缓冲区与以起点为圆心、宽 1/8 英里的距离环相交所得。英里数表示距起点的直线距离。</p>
+    <p>以蒙特雷公路与 Metcalf 路的交叉口为起点。64 个路段延伸至约 8 径向英里处的 Tilton 大道一带。每个路段是道路两侧各 150 米缓冲区与以起点为圆心、宽 1/8 英里的距离环相交所得。英里数表示距起点的直线距离。</p>
     <p>得分取三项均值：归一化的 2026 年 6–9 月 Sentinel-2 NDVI 中值（SCL 云掩膜）、ESA WorldCover v200 的自然覆盖比例（乔木、灌木和草地）、WDPA 保护地邻近度（距离上限 5 公里）。历史路杀热点从 Metcalf 延伸至约径向 1.82 英里处的 Bailey。页首均值比较热点内第 1–15 段与其余第 16–64 段，按完整路段等权计算。</p>
     <p class="note">初筛分数对归一化夏季 NDVI、自然覆盖及保护地邻近度等权平均。</p>
     <details class="section-disclosure" id="score-components">
@@ -255,6 +259,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
     <section class="method-explorer" aria-labelledby="protected-area-comparison">
       <h4 id="protected-area-comparison">2026 年保护地数据源对比</h4>
       <p>2026 年等权评分对比使用相同的 64 个径向路段、归一化夏季 NDVI 和自然覆盖比例。用加州保护地数据库（CPAD 2026a）的 Holdings 图层替换 WDPA，重新计算保护地邻近度。距离上限为 5,000 米，邻近度为 1 减去平均距离除以 5,000 米。</p>
+      <div class="table-scroll" role="region" aria-label="CPAD 与 WDPA 候选段对照" tabindex="0">
       <table class="sensitivity-table">
         <caption class="note" style="text-align:left">五个初筛候选段 · WDPA → CPAD。排名基于 64 段，第 1 名分数最高。变化量用未四舍五入的数值计算。</caption>
         <thead><tr><th scope="col">路段</th><th scope="col">平均距离（米）</th><th scope="col">栖息地分数</th><th scope="col">名次</th></tr></thead>
@@ -266,6 +271,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
           <tr><th scope="row">第 45 段</th><td>2,580.8 → 788.5<small>−1,792.3</small></td><td>0.6933 → 0.8128<small>+0.1195</small></td><td>3 → 1<small>升 2 位</small></td></tr>
         </tbody>
       </table>
+      </div>
       <p><strong>第 44、45 段升至前两名。</strong> CPAD 使两段的平均保护地距离分别缩短约 1.70 和 1.79 公里。邻近度随之提高，排名分别从第 5、3 名升至第 2、1 名。</p>
       <p><strong>第 11 段分数微升，排名下降。</strong> 平均距离只缩短 6.7 米，加了 0.0004 分。其他路段涨幅更大，因此它从第 12 名降至第 24 名。全走廊平均分从 0.4792 升至 0.5581。</p>
       <p class="note">地图和 2019–2026 年评分敏感性表采用 WDPA 基准。路杀和穿越记录见<a href="#history-method">历史证据部分</a>。</p>
@@ -327,11 +333,12 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
             <li><strong>Fisher Creek 涵洞改造。</strong> 改善路杀热点附近一条已有动物使用的通道。</li>
           </ul>
           <p><a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf#page=30">2019 年报告，第 26–28 页及图 10</a></p>
+          <p>2019 年报告的建议为 <a href="https://www.vta.org/projects/us-101monterey-road-wildlife-crossings-project">US 101／Monterey Road 野生动物穿越项目</a>提供了背景。该项目由 VTA 牵头，与 POST、Caltrans 和圣何塞市合作，估算费用约为 8000 万至 9000 万美元，范围包括 Fisher Creek 下穿、后期的 Tulare 穿越设施、US 101 下穿及隔离围栏，计划于 2025–2027 年完成环境审查、2027–2028 年进行设计、2028–2030 年施工。</p>
         </aside>
       </div>
     </details>
   </div>
-  <p class="note">来源：圣克拉拉县野生动物廊道技术工作组，<a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf">减少科约特谷的野生动物车辆碰撞</a>（2019 年 4 月）；Copernicus Sentinel-2（2026 年 6–9 月）；ESA WorldCover v200；WDPA；TIGER 2016 道路。设施标记依据报告位置描述及道路地标定位，为近似位置。未核实的地点在详情中注明。分析段是以 Metcalf 路口为圆心的距离环，与近乎笔直的公路大致对应。费用为报告所引 2016 年初步估算。分析及制图：克拉克大学 Vanchy（Weizhi）Li。</p>
+  <p class="note">来源：圣克拉拉县野生动物廊道技术工作组，<a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf">减少科约特谷的野生动物车辆碰撞</a>（2019 年 4 月）；Copernicus Sentinel-2（2019 和 2026 年 6–9 月）；ESA WorldCover v200；WDPA 和 CPAD 2026a；美国人口普查局 TIGERweb 道路中心线（历史记录配准）与 Earth Engine 中的 TIGER/2016/Roads（分析走廊）。设施标记依据报告位置描述及道路地标定位，为近似位置。未核实的地点在详情中注明。分析段是以 Metcalf 路口为圆心的距离环，与近乎笔直的公路大致对应。费用为报告所引 2016 年初步估算。分析及制图：克拉克大学 Vanchy（Weizhi）Li。</p>
 </div></section>
 
 <footer class="band" style="padding-top:0"><div class="wrap"><p class="note">最后更新：2026 年 12 月 · <span lang="en">Last updated: December 2026</span></p></div></footer>
@@ -447,6 +454,8 @@ const metricKeys = {score: "score", ndvi: "ndvi", natural: "natural_share", buil
 const siteIndex = site => Math.floor(site.mi / BIN);
 let selected = siteIndex(sites.find(site => site.id === "bailey"));
 let selectedSite = "bailey";
+let showSelection = true;
+const crossingLayers = {};
 let metric = METRICS[0];
 let map;
 let corridor;
@@ -490,7 +499,10 @@ function renderDetail() {
     <dl class="kv">
       <dt>尺寸</dt><dd>${esc(site.size)}</dd>
       <dt>价格（2016 年估算）</dt><dd>${esc(site.cost)}</dd>
-      <dt>位置</dt><dd>${site.unverified ? "位置未核实 · " : ""}约径向 ${site.mi.toFixed(2)} 英里；${esc(site.positionBasis)}</dd>
+      <dt>位置</dt><dd>${site.unverified
+        ? `位置未核实 · 约 ${site.mi.toFixed(2)} 径向英里（估计）`
+        : `约 ${site.mi.toFixed(2)} 径向英里，按报告描述相对于已配准路口放置（近似位置）`
+      }。 ${esc(site.positionBasis)}</dd>
       <dt>标记所在路段分数</dt><dd>${rows[selected].score.toFixed(2)} （第 ${rows[selected].bin} 段；全线均值 ${mean(D.score).toFixed(2)}）</dd>
     </dl>
     ${assessments[site.id] ? `<p><strong>初筛判断</strong><br>${assessments[site.id]}</p>` : ""}
@@ -498,6 +510,11 @@ function renderDetail() {
 }
 
 function selectBin(i, siteId = null, fly = false) {
+  const site = sites.find(item => item.id === siteId);
+  const group = site && crossingLayers[site.type];
+  if (group && !map.hasLayer(group)) group.addTo(map);
+
+  showSelection = true;
   selected = i;
   selectedSite = siteId;
   refresh();
@@ -548,7 +565,7 @@ function refresh() {
     cell.style.backgroundColor = colors[i];
     cell.title = `第 ${p.bin} 段 · ${p.mi_start} 英里 · ${metric.l} ${label}`;
     cell.setAttribute("aria-label", cell.title);
-    cell.setAttribute("aria-pressed", i === selected);
+    cell.setAttribute("aria-pressed", showSelection && i === selected);
   });
 
   siteButtons.forEach((el, i) => el.setAttribute("aria-pressed", sites[i].id === selectedSite));
@@ -559,7 +576,7 @@ function refresh() {
       fillColor: colors[i],
       fillOpacity: 0.82
     });
-    highlight.setStyle({opacity: i === selected ? 1 : 0});
+    highlight.setStyle({opacity: showSelection && i === selected ? 1 : 0});
   });
 }
 
@@ -624,6 +641,65 @@ async function loadCorridorData() {
   return features;
 }
 
+function addProtectedAreaOverlays() {
+  const pane = map.createPane("protectedAreas");
+  pane.style.zIndex = 390;
+
+  const configs = [
+    {
+      file: "data/cpad_corridor.geojson", label: "保护地 · CPAD 2026a",
+      color: "#8258ad", dashArray: "6 4", nameField: "UNIT_NAME", managerField: "AGNCY_NAME"
+    }
+  ];
+
+  const text = value => {
+    const label = typeof value === "string" ? value.trim() : "";
+    return label && !/^(not reported|not applicable|unknown|n\/a|null)$/i.test(label)
+      ? label : "未核实";
+  };
+
+  configs.forEach(config => {
+    const group = L.layerGroup();
+    let loading = false;
+    let loaded = false;
+    layerControl.addOverlay(group, config.label);
+    group.on("add", async () => {
+      if (loading || loaded) return;
+      loading = true;
+      try {
+        const response = await fetch(config.file);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (data.type !== "FeatureCollection" || !Array.isArray(data.features)) {
+          throw new Error("Expected a GeoJSON FeatureCollection.");
+        }
+        L.geoJSON(data, {
+          pane: "protectedAreas",
+          filter: feature => ["Polygon", "MultiPolygon"].includes(feature.geometry?.type),
+          style: {
+            color: config.color, weight: 2, opacity: 0.9,
+            fillOpacity: 0.22, dashArray: config.dashArray
+          },
+          onEachFeature: (feature, layer) => {
+            const properties = feature.properties || {};
+            const name = esc(text(properties[config.nameField]));
+            const authority = esc(text(properties[config.managerField]));
+            const designation = config.designationField
+              ? `<br>保护类型: ${esc(text(properties[config.designationField]))}` : "";
+            const info = `<strong>${name}</strong><br>管理机构: ${authority}${designation}`;
+            layer.bindTooltip(info, {sticky: true}).bindPopup(info);
+          }
+        }).addTo(group);
+        loaded = true;
+      } catch (error) {
+        console.warn(`Could not load ${config.file}: ${error.message}`);
+      } finally {
+        loading = false;
+      }
+    });
+  });
+}
+
 async function loadMap(corridorData) {
   if (!window.L) throw new Error("Leaflet 加载失败。请检查网络连接并刷新。");
   const imagery = L.tileLayer(
@@ -649,6 +725,7 @@ async function loadMap(corridorData) {
   map.getPane("selection").style.pointerEvents = "none";
   corridor = L.featureGroup().addTo(map);
   $("overview").addEventListener("click", showOverview);
+  addProtectedAreaOverlays();
 
   const features = await corridorData;
 
@@ -675,6 +752,24 @@ async function loadMap(corridorData) {
     mapLayers.push({path, highlight, isPolygon, line});
   });
 
+  [
+    ["under", "拟建下穿"],
+    ["over", "拟建上跨"],
+    ["culvert", "既有涵洞"]
+  ].forEach(([type, label]) => {
+    const group = L.layerGroup().addTo(map);
+    crossingLayers[type] = group;
+    layerControl.addOverlay(group, label);
+    group.on("remove", () => {
+      if (!sites.some(site => site.id === selectedSite && site.type === type)) return;
+      selectedSite = null;
+      showSelection = false;
+      map.closePopup();
+      refresh();
+      renderDetail();
+    });
+  });
+
   sites.forEach(site => {
     const i = siteIndex(site);
     const {path, isPolygon, line} = mapLayers[i];
@@ -684,7 +779,7 @@ async function loadMap(corridorData) {
     const label = `${site.name}（约略位置）`;
     L.marker(point, {title: label, alt: label, icon: L.divIcon({
       className: "", html: `<span class="symbol ${site.type}"></span>`, iconSize: [16, 16]
-    })}).addTo(map).bindTooltip(label).on("click", () => selectBin(i, site.id));
+    })}).addTo(crossingLayers[site.type]).bindTooltip(label).on("click", () => selectBin(i, site.id));
   });
 
   candidateLayer = L.layerGroup();
@@ -898,6 +993,7 @@ function renderSensitivity() {
   const candidateRows = Object.entries(candidateNames).map(([bin, name]) => scoreRow(Number(bin), name)).join("");
   const benchmarkRows = [7, 3].map(bin => scoreRow(bin, "Tulare Hill 附近")).join("");
   $("sensitivity-results").innerHTML = `<p class="note">报告设施分数对应按报告描述近似定位的标记所在路段。候选地名表示大致位置。</p>
+    <div class="table-scroll" role="region" aria-label="2019 年和 2026 年地点分数与排名" tabindex="0">
     <table class="sensitivity-table" aria-label="2019 年和 2026 年地点分数与排名">
     <thead><tr><th scope="col">地点</th><th scope="col">2019</th>
     <th scope="col">2026</th><th scope="col">变化</th></tr></thead>
@@ -906,7 +1002,8 @@ function renderSensitivity() {
     <tbody><tr class="site-group"><th scope="rowgroup" colspan="4">2019 年报告 · 既有涵洞改造</th></tr>${reportRows(["culvert"])}</tbody>
     <tbody><tr class="site-group"><th scope="rowgroup" colspan="4">初筛候选段</th></tr>${candidateRows}</tbody>
     <tbody><tr class="site-group"><th scope="rowgroup" colspan="4">高分对照</th></tr>${benchmarkRows}</tbody>
-  </table>`;
+  </table>
+  </div>`;
 }
 
 function configureEarthEngineApp() {

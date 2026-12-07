@@ -96,7 +96,10 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
 .map{height:clamp(400px,62vh,640px);aspect-ratio:auto}
 .mapgrid{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
 .leaflet-container{font-family:Overpass,system-ui,sans-serif}
-.leaflet-container .leaflet-control-attribution{max-width:100%;white-space:normal}
+.leaflet-container .leaflet-control-attribution{max-width:100%;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+@media(max-width:480px){
+  .leaflet-container .leaflet-bottom.leaflet-left .leaflet-control-scale{margin-bottom:60px}
+}
 .map-tools,.strip-labels,.strip-sites{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .map-tools{margin-top:10px}
 .action{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:6px 10px;cursor:pointer}
@@ -185,6 +188,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
           <span><b class="symbol candidate"></b>初筛候选</span>
         </div>
         <p class="status">CPAD 图层展示已制图的保护地。地图上的分数仍以 WDPA 为准。 <a href="https://www.protectedplanet.net/">WDPA 来源：UNEP-WCMC 和 IUCN／Protected Planet</a> · <a href="https://calands.org/cpad/">CPAD 2026a: GreenInfo Network</a></p>
+        <p class="status">近似位置根据已发布报告中的图件判读。山猫遥测结果由 Pathways for Wildlife 的首席科学家提供，在 2019 年报告发布时仍属初步结果。本页未转载原始遥测数据。</p>
       </section>
       <div id="drop" class="map-tools">
         <button class="action" id="overview" type="button">查看全线</button>
@@ -232,6 +236,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
     <p>报告图 4 按沿路每 1/8 英里汇总观测。本分析读取有记录的统计组中心，将图中的道路交叉口与美国人口普查局 TIGERweb 道路中心线匹配，再在锚点之间插值。图 5 候选点附近的路杀符号按图中路口单独配准，图 8 用于核对山猫穿越集中位置。不同图可能展示同一批观测。</p>
     <p>各锚点距 Metcalf 的径向距离为：Emado 1.39、Bailey 1.82、Laguna 2.54、Richmond 3.01、Palm 3.85、Live Oak 5.32 英里。考虑原图的统计分组和图形配准，每个中心估计采用约 ±0.125 英里（±200 米）的工作容差。叠加图层高亮与该范围相交的整个路段。锚点稀疏处有额外不确定性。报告图未提供逐事件坐标或各距离环的精确计数。</p>
     <p><a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf#page=21">2019 年报告，图 4、5、8</a> · <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer">美国人口普查局 TIGERweb 道路中心线</a></p>
+    <p class="note">近似位置根据已发布报告中的图件判读。山猫遥测结果由 Pathways for Wildlife 的首席科学家提供，在 2019 年报告发布时仍属初步结果。本页未转载原始遥测数据。</p>
     </details>
     <h3>Google Earth Engine 分析方法</h3>
     <p>以蒙特雷公路与 Metcalf 路的交叉口为起点。64 个路段延伸至约 8 径向英里处的 Tilton 大道一带。每个路段是道路两侧各 150 米缓冲区与以起点为圆心、宽 1/8 英里的距离环相交所得。英里数表示距起点的直线距离。</p>
@@ -338,7 +343,19 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
       </div>
     </details>
   </div>
-  <p class="note">来源：圣克拉拉县野生动物廊道技术工作组，<a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf">减少科约特谷的野生动物车辆碰撞</a>（2019 年 4 月）；Copernicus Sentinel-2（2019 和 2026 年 6–9 月）；ESA WorldCover v200；WDPA 和 CPAD 2026a；美国人口普查局 TIGERweb 道路中心线（历史记录配准）与 Earth Engine 中的 TIGER/2016/Roads（分析走廊）。设施标记依据报告位置描述及道路地标定位，为近似位置。未核实的地点在详情中注明。分析段是以 Metcalf 路口为圆心的距离环，与近乎笔直的公路大致对应。费用为报告所引 2016 年初步估算。分析及制图：克拉克大学 Vanchy（Weizhi）Li。</p>
+  <p class="note">本页为克拉克大学 Vanchy（Weizhi）Li 独立完成的作品集分析。圣克拉拉谷开放空间管理局（Santa Clara Valley Open Space Authority）未制作、审阅或认可本分析。报告数据引自技术工作组 2019 年报告，历史记录位置为近似位置。</p>
+  <h3>资料来源</h3>
+  <ul class="note">
+    <li>Santa Clara County Wildlife Corridor Technical Working Group, Coyote Valley Subcommittee. 2019. <a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf"><cite>Recommendations to reduce wildlife-vehicle collisions on the Monterey Road corridor in Coyote Valley, Santa Clara County.</cite></a> Santa Clara County Wildlife Corridor Technical Working Group, San Jose, CA. 38 p.</li>
+    <li>含经修改的 Copernicus Sentinel 数据（2019、2026 年），在 Google Earth Engine 中处理。</li>
+    <li>ESA WorldCover 10 米 v200（Zanaga 等），采用 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 许可。</li>
+    <li>UNEP-WCMC 与 IUCN（[待确认：年份]）。Protected Planet：世界保护地数据库（WDPA）[待确认：版本月份/年份]。英国剑桥：UNEP-WCMC 与 IUCN。来源：<a href="https://www.protectedplanet.net/">www.protectedplanet.net</a>。用于非商业分析，仅展示派生距离。</li>
+    <li>美国人口普查局 TIGER/Line 道路（2016 年），属公有领域。分析走廊使用 Earth Engine 中的 TIGER/2016/Roads。</li>
+    <li><a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer">美国人口普查局 TIGERweb 道路中心线</a>用于历史记录配准。</li>
+    <li>CPAD 2026a Holdings：<a href="https://calands.org/cpad/">GreenInfo Network</a>。</li>
+    <li>底图：<a href="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer">Esri World Imagery</a>和 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者（ODbL）</a>。</li>
+  </ul>
+  <p class="note">设施标记依据报告位置描述及道路地标定位，为近似位置。未核实的地点在详情中注明。分析段是以 Metcalf 路口为圆心的距离环，与近乎笔直的公路大致对应。费用为报告所引 2016 年初步估算。分析及制图：克拉克大学 Vanchy（Weizhi）Li。</p>
 </div></section>
 
 <footer class="band" style="padding-top:0"><div class="wrap"><p class="note">最后更新：2026 年 12 月 · <span lang="en">Last updated: December 2026</span></p></div></footer>
@@ -704,7 +721,7 @@ async function loadMap(corridorData) {
   if (!window.L) throw new Error("Leaflet 加载失败。请检查网络连接并刷新。");
   const imagery = L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    {maxZoom: 19, attribution: "Tiles © Esri — Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community"}
+    {maxZoom: 19, attribution: '<a href="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer">Esri World Imagery</a> — Sources: Esri, Vantor, Earthstar Geographics, and the GIS User Community'}
   );
   const streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'

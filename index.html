@@ -96,7 +96,10 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
 .map{height:clamp(400px,62vh,640px);aspect-ratio:auto}
 .mapgrid{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
 .leaflet-container{font-family:Overpass,system-ui,sans-serif}
-.leaflet-container .leaflet-control-attribution{max-width:100%;white-space:normal}
+.leaflet-container .leaflet-control-attribution{max-width:100%;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+@media(max-width:480px){
+  .leaflet-container .leaflet-bottom.leaflet-left .leaflet-control-scale{margin-bottom:60px}
+}
 .map-tools,.strip-labels,.strip-sites{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .map-tools{margin-top:10px}
 .action{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:6px 10px;cursor:pointer}
@@ -185,6 +188,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
           <span><b class="symbol candidate"></b>Preliminary screening candidate</span>
         </div>
         <p class="status">The CPAD overlay shows mapped protected areas. The map scores use WDPA. <a href="https://www.protectedplanet.net/">WDPA: UNEP-WCMC and IUCN / Protected Planet</a> · <a href="https://calands.org/cpad/">CPAD 2026a: GreenInfo Network</a></p>
+        <p class="status">Approximate positions read from published report figures. Bobcat telemetry findings were preliminary at the time of the 2019 report (provided by the lead scientist, Pathways for Wildlife). No raw telemetry data are reproduced here.</p>
       </section>
       <div id="drop" class="map-tools">
         <button class="action" id="overview" type="button">Full corridor</button>
@@ -232,6 +236,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
     <p>Figure 4 groups observations by 1/8 mile along the road. I read the centers of positive groups from the published plot and interpolated between labeled street intersections matched to Census TIGERweb road centerlines. Figure 5 roadkill symbols near the candidate areas were separately read against intersections on that map. Figure 8 checks the locations of the bobcat crossing clusters. The figures can depict the same observations.</p>
     <p>Anchor distances are radial miles from Metcalf: Emado 1.39, Bailey 1.82, Laguna 2.54, Richmond 3.01, Palm 3.85 and Live Oak 5.32. Each plotted center is screened with an approximate ±0.125-mile (±200 m) margin, allowing for the source grouping and graphical registration. The overlay highlights whole corridor bins that intersect this margin. This is a working tolerance, with additional uncertainty where anchors are sparse. No event-level coordinates or exact per-ring counts are available from the report figures.</p>
     <p><a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf#page=21">2019 report, Figures 4, 5 and 8</a> · <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer">Census TIGERweb road centerlines</a></p>
+    <p class="note">Approximate positions read from published report figures. Bobcat telemetry findings were preliminary at the time of the 2019 report (provided by the lead scientist, Pathways for Wildlife). No raw telemetry data are reproduced here.</p>
     </details>
     <h3>Method in Google Earth Engine</h3>
     <p>Mile 0 is the intersection of Monterey Road and Metcalf Road. The 64 bins extend to approximately radial mile 8 near Tilton Avenue. Each bin is the 150 m buffer on either side of Monterey Road intersected with a 1/8-mile annulus around the starting point. Miles represent straight-line distance from the intersection, not distance travelled along the road.</p>
@@ -338,7 +343,19 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
       </div>
     </details>
   </div>
-  <p class="note">Sources: Santa Clara County Wildlife Corridor Technical Working Group, <a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf">Reducing Wildlife-Vehicle Collisions in Coyote Valley</a> (April 2019); Copernicus Sentinel-2 (June–September 2019 and 2026); ESA WorldCover v200; WDPA and CPAD 2026a; Census TIGERweb road centerlines (historical alignment) and TIGER/2016/Roads in Earth Engine (analysis corridor). Crossing markers are approximate placements based on the report and road landmarks. The site details identify unverified locations. Bins are distance rings from the Metcalf intersection, so they follow the road closely only because it runs nearly straight. Costs are the report's 2016 preliminary estimates. Analysis and sketch by Vanchy (Weizhi) Li, Clark University.</p>
+  <p class="note">Independent portfolio analysis by Vanchy (Weizhi) Li, Clark University. Not produced, reviewed, or endorsed by the Santa Clara Valley Open Space Authority. Report data are cited from the 2019 Technical Working Group report; historical locations are approximate.</p>
+  <h3>Sources</h3>
+  <ul class="note">
+    <li>Santa Clara County Wildlife Corridor Technical Working Group, Coyote Valley Subcommittee. 2019. <a href="https://www.openspaceauthority.org/sites/default/files/2024-11/MontereyRoadReport.April2019.FINAL_.pdf"><cite>Recommendations to reduce wildlife-vehicle collisions on the Monterey Road corridor in Coyote Valley, Santa Clara County.</cite></a> Santa Clara County Wildlife Corridor Technical Working Group, San Jose, CA. 38 p.</li>
+    <li>Contains modified Copernicus Sentinel data (2019, 2026), processed in Google Earth Engine.</li>
+    <li>ESA WorldCover 10 m v200 (Zanaga et al.), licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+    <li>UNEP-WCMC and IUCN ([待确认：年份]). Protected Planet: The World Database on Protected Areas (WDPA) [待确认：版本月份/年份]. Cambridge, UK: UNEP-WCMC and IUCN. Available at <a href="https://www.protectedplanet.net/">www.protectedplanet.net</a>. Used for non-commercial analysis; only derived distances are shown.</li>
+    <li>U.S. Census Bureau TIGER/Line roads (2016), public domain. Used for the analysis corridor as TIGER/2016/Roads in Earth Engine.</li>
+    <li><a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer">Census TIGERweb road centerlines</a> for historical alignment.</li>
+    <li>CPAD 2026a Holdings: <a href="https://calands.org/cpad/">GreenInfo Network</a>.</li>
+    <li>Basemaps: <a href="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer">Esri World Imagery</a> and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors (ODbL)</a>.</li>
+  </ul>
+  <p class="note">Crossing markers are approximate placements based on the report and road landmarks. The site details identify unverified locations. Bins are distance rings from the Metcalf intersection, so they follow the road closely only because it runs nearly straight. Costs are the report's 2016 preliminary estimates. Analysis and sketch by Vanchy (Weizhi) Li, Clark University.</p>
 </div></section>
 
 <footer class="band" style="padding-top:0"><div class="wrap"><p class="note"><span lang="en">Last updated: December 2026</span></p></div></footer>
@@ -704,7 +721,7 @@ async function loadMap(corridorData) {
   if (!window.L) throw new Error("Leaflet could not load. Check your internet connection and reload.");
   const imagery = L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    {maxZoom: 19, attribution: "Tiles © Esri — Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community"}
+    {maxZoom: 19, attribution: '<a href="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer">Esri World Imagery</a> — Sources: Esri, Vantor, Earthstar Geographics, and the GIS User Community'}
   );
   const streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'

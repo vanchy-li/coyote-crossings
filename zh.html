@@ -188,7 +188,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
           <span><b class="symbol culvert"></b>既有涵洞</span>
           <span><b class="symbol candidate"></b>初筛候选</span>
         </div>
-        <p class="status">栖息地分数共用 0–1 色标。两层同时开启时，WDPA 为填色，CPAD 为虚线描边。仅开启 CPAD 时，条带图显示 CPAD 分数；其他情况下显示 WDPA 分数。CPAD 保护地边界是独立图层。 <a href="https://www.protectedplanet.net/">WDPA 来源：UNEP-WCMC 和 IUCN／Protected Planet</a> · <a href="https://calands.org/cpad/">CPAD 2026a: GreenInfo Network</a></p>
+        <p class="status">WDPA 与 CPAD 两套栖息地分数共用一条色标，范围取两套分数中的最低值到最高值。两层同时开启时，WDPA 为填色，CPAD 为虚线描边。仅开启 CPAD 时，条带图显示 CPAD 分数；其他情况下显示 WDPA 分数。CPAD 保护地边界是独立图层。 <a href="https://www.protectedplanet.net/">WDPA 来源：UNEP-WCMC 和 IUCN／Protected Planet</a> · <a href="https://calands.org/cpad/">CPAD 2026a: GreenInfo Network</a></p>
         <p class="status">近似位置根据已发布报告中的图件判读。山猫遥测结果由 Pathways for Wildlife 的首席科学家提供，在 2019 年报告发布时仍属初步结果。本页未转载原始遥测数据。</p>
       </section>
       <div id="drop" class="map-tools">
@@ -582,10 +582,19 @@ function syncMetricLayers() {
   switchingMetric = false;
 }
 
+// Shared WDPA + CPAD score range, so both layers stay comparable with full colour contrast.
+function scoreRange() {
+  const all = D.score.concat(Object.values(cpadScores).filter(Number.isFinite));
+  return [Math.min(...all), Math.max(...all)];
+}
+function scoreT(v) {
+  const [lo, hi] = scoreRange();
+  return (v - lo) / ((hi - lo) || 1);
+}
 function refresh() {
   const showScore = metric.k === "score";
   const preferCpad = showScore && scoreVisibility[1] && !scoreVisibility[0];
-  const range = showScore ? [0, 1] : D[metric.k];
+  const range = showScore ? scoreRange() : D[metric.k];
   const min = Math.min(...range);
   const span = Math.max(...range) - min;
   const colors = rows.map(p => {
@@ -595,8 +604,8 @@ function refresh() {
   });
   tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", METRICS[i] === metric));
   $("legend-metric").textContent = showScore ? metric.l + " · WDPA / CPAD" : metric.l;
-  $("lo").textContent = showScore ? "0" : metric.lo + (metric.rev ? "（越低越好）" : "");
-  $("hi").textContent = showScore ? "1" : metric.hi;
+  $("lo").textContent = showScore ? scoreRange()[0].toFixed(2) : metric.lo + (metric.rev ? "（越低越好）" : "");
+  $("hi").textContent = showScore ? scoreRange()[1].toFixed(2) : metric.hi;
   const ramp = [col(0), col(0.5), col(1)];
   if (metric.rev) ramp.reverse();
   $("rampbar").style.background = `linear-gradient(90deg,${ramp.join(",")})`;
@@ -620,10 +629,10 @@ function refresh() {
       fillColor: color,
       fillOpacity: 0.82
     });
-    path.setStyle(polygonStyle(col(p.score)));
+    path.setStyle(polygonStyle(col(scoreT(p.score))));
     metricPath.setStyle(polygonStyle(colors[i]));
     if (cpadPath) {
-      const color = col(cpadScores[p.bin]);
+      const color = col(scoreT(cpadScores[p.bin]));
       cpadPath.setStyle(scoreVisibility[0]
         ? {color, weight: 3, dashArray: "4 3", fillOpacity: 0}
         : {...polygonStyle(color), dashArray: null});
@@ -803,7 +812,7 @@ async function loadMap(corridorData) {
   otherMetricLayer = L.layerGroup();
   map.createPane("cpadScores").style.zIndex = 410;
   layerControl.addOverlay(wdpaScoreLayer, "栖息地分数 · WDPA");
-  if (Object.keys(cpadScores).length) layerControl.addOverlay(cpadScoreLayer, "栖息地分数 · CPAD 2026");
+  if (Object.keys(cpadScores).length) layerControl.addOverlay(cpadScoreLayer, "栖息地分数 · CPAD 2026a");
   syncMetricLayers();
   map.on("overlayadd overlayremove", event => {
     const index = [wdpaScoreLayer, cpadScoreLayer].indexOf(event.layer);

@@ -121,6 +121,9 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
 .map-legend .legend{gap:6px 16px}
 .legend .symbol{display:inline-block;vertical-align:middle;margin:0 5px 0 2px}
 .strip-card{margin-top:10px}
+.strip-source-row{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.strip-source-cap{font-size:13px;color:var(--muted,inherit);opacity:.8}
+#strip-source{margin:0}
 .strip-labels{justify-content:space-between;gap:4px;font-size:13px}
 .strip-cells{position:relative;display:grid;grid-template-columns:repeat(64,minmax(0,1fr));gap:1px;padding:7px 0;margin:6px 0}
 .strip-cells::before{content:"";position:absolute;inset:0 auto 0 0;width:23.4375%;border-block:2px dashed var(--brown);pointer-events:none}
@@ -210,6 +213,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
   </div>
   <h2>Same bins as a strip, by mile</h2>
   <div class="card strip-card">
+    <div class="strip-source-row" id="strip-source-row"><span class="strip-source-cap">Protected-area source</span><div class="tabs" id="strip-source" role="group" aria-label="Habitat score source"><button type="button" data-src="wdpa" aria-pressed="true">WDPA</button><button type="button" data-src="cpad" aria-pressed="false">CPAD 2026a</button></div></div>
     <div class="strip-labels"><span>Metcalf Rd · mi 0</span><span>Bailey Ave · ≈1.82 radial mi</span><span>Tilton Ave · ≈8 radial mi</span></div>
     <div id="strip" class="strip-cells" role="group" aria-label="64 bins in mile order"></div>
     <div id="strip-sites" class="strip-sites" role="group" aria-label="Crossing sites"></div>
@@ -603,6 +607,11 @@ function refresh() {
     return col(metric.rev ? 1 - t : t);
   });
   tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", METRICS[i] === metric));
+  const sourceRow = $("strip-source-row");
+  if (sourceRow) {
+    sourceRow.hidden = !showScore || !Object.keys(cpadScores).length;
+    sourceRow.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.src === "cpad") === preferCpad)));
+  }
   $("legend-metric").textContent = showScore ? metric.l + " · WDPA / CPAD" : metric.l;
   $("lo").textContent = showScore ? scoreRange()[0].toFixed(2) : metric.lo + (metric.rev ? " (better)" : "");
   $("hi").textContent = showScore ? scoreRange()[1].toFixed(2) : metric.hi;
@@ -814,6 +823,14 @@ async function loadMap(corridorData) {
   layerControl.addOverlay(wdpaScoreLayer, "Habitat score · WDPA");
   if (Object.keys(cpadScores).length) layerControl.addOverlay(cpadScoreLayer, "Habitat score · CPAD 2026a");
   syncMetricLayers();
+  $("strip-source").addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    scoreVisibility = button.dataset.src === "cpad" ? [false, true] : [true, false];
+    metric = METRICS[0];
+    syncMetricLayers();
+    refresh();
+  });
   map.on("overlayadd overlayremove", event => {
     const index = [wdpaScoreLayer, cpadScoreLayer].indexOf(event.layer);
     if (switchingMetric || index < 0) return;

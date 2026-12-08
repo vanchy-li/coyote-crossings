@@ -188,7 +188,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
           <span><b class="symbol culvert"></b>Existing culvert</span>
           <span><b class="symbol candidate"></b>Preliminary screening candidate</span>
         </div>
-        <p class="status">The CPAD overlay shows mapped protected areas. The map scores use WDPA. <a href="https://www.protectedplanet.net/">WDPA: UNEP-WCMC and IUCN / Protected Planet</a> · <a href="https://calands.org/cpad/">CPAD 2026a: GreenInfo Network</a></p>
+        <p class="status">Habitat scores share a 0–1 colour scale. With both scores on, WDPA is the fill and CPAD is the dashed outline. The strip uses CPAD when only CPAD is on, and WDPA otherwise. The CPAD boundary layer is separate. <a href="https://www.protectedplanet.net/">WDPA: UNEP-WCMC and IUCN / Protected Planet</a> · <a href="https://calands.org/cpad/">CPAD 2026a: GreenInfo Network</a></p>
         <p class="status">Approximate positions read from published report figures. Bobcat telemetry findings were preliminary at the time of the 2019 report (provided by the lead scientist, Pathways for Wildlife). No raw telemetry data are reproduced here.</p>
       </section>
       <div id="drop" class="map-tools">
@@ -476,6 +476,12 @@ const crossingLayers = {};
 let metric = METRICS[0];
 let map;
 let corridor;
+let wdpaScoreLayer;
+let cpadScoreLayer;
+let otherMetricLayer;
+let scoreVisibility = [true, false];
+let switchingMetric = false;
+let cpadScores = {};
 let layerControl;
 let candidateLayer;
 let uploaded;
@@ -488,7 +494,7 @@ $("stats").innerHTML = stats.map(([value, label]) =>
 function readout(i) {
   const p = rows[i];
   return `<strong>Bin ${p.bin}</strong> · mile ${p.mi_start.toFixed(3)}–${(p.mi_start + BIN).toFixed(3)}
-    <br>Habitat score ${p.score.toFixed(2)} · NDVI ${p.ndvi.toFixed(2)}
+    <br>Habitat score · WDPA ${p.score.toFixed(3)}${Number.isFinite(cpadScores[p.bin]) ? ` · CPAD 2026 ${cpadScores[p.bin].toFixed(3)}` : ""} · NDVI ${p.ndvi.toFixed(2)}
     <br>Natural cover ${Math.round(p.natural_share * 100)}% · Built-up ${Math.round(p.built * 100)}%
     <br>${(p.dist_pa_m / 1000).toFixed(2)} km to protected land`;
 }
@@ -553,46 +559,75 @@ function button(parent, label, className, click) {
 }
 
 const tabs = METRICS.map(item => button($("metric"), item.l, "", () => {
+  if (item === metric) return;
   metric = item;
+  syncMetricLayers();
   refresh();
 }));
 const cells = rows.map((p, i) => button($("strip"), "", `cell${p.bin <= hotspotCount ? " hot" : ""}`, () => selectBin(i, null, true)));
 const siteButtons = sites.map(site => button($("strip-sites"), site.name, "action", () => selectBin(siteIndex(site), site.id, true)));
 
+function syncMetricLayers() {
+  if (!wdpaScoreLayer) return;
+  switchingMetric = true;
+  const showScore = metric.k === "score";
+  [
+    [wdpaScoreLayer, showScore && scoreVisibility[0]],
+    [cpadScoreLayer, showScore && scoreVisibility[1]],
+    [otherMetricLayer, !showScore]
+  ].forEach(([layer, visible]) => {
+    if (visible) layer.addTo(map);
+    else map.removeLayer(layer);
+  });
+  switchingMetric = false;
+}
+
 function refresh() {
-  const range = D[metric.k];
+  const showScore = metric.k === "score";
+  const preferCpad = showScore && scoreVisibility[1] && !scoreVisibility[0];
+  const range = showScore ? [0, 1] : D[metric.k];
   const min = Math.min(...range);
   const span = Math.max(...range) - min;
   const colors = rows.map(p => {
-    const t = (p[metricKeys[metric.k]] - min) / span;
+    const value = preferCpad ? cpadScores[p.bin] : p[metricKeys[metric.k]];
+    const t = (value - min) / span;
     return col(metric.rev ? 1 - t : t);
   });
   tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", METRICS[i] === metric));
-  $("legend-metric").textContent = metric.l;
-  $("lo").textContent = metric.lo + (metric.rev ? " (better)" : "");
-  $("hi").textContent = metric.hi;
+  $("legend-metric").textContent = showScore ? metric.l + " · WDPA / CPAD" : metric.l;
+  $("lo").textContent = showScore ? "0" : metric.lo + (metric.rev ? " (better)" : "");
+  $("hi").textContent = showScore ? "1" : metric.hi;
   const ramp = [col(0), col(0.5), col(1)];
   if (metric.rev) ramp.reverse();
   $("rampbar").style.background = `linear-gradient(90deg,${ramp.join(",")})`;
 
   cells.forEach((cell, i) => {
     const p = rows[i];
-    const value = p[metricKeys[metric.k]];
+    const value = preferCpad ? cpadScores[p.bin] : p[metricKeys[metric.k]];
     const label = ["natural", "built"].includes(metric.k) ? `${Math.round(value * 100)}%` : value.toFixed(2);
     cell.style.backgroundColor = colors[i];
-    cell.title = `Bin ${p.bin} · mile ${p.mi_start} · ${metric.l} ${label}`;
+    cell.title = `Bin ${p.bin} · mile ${p.mi_start} · ${metric.l}${showScore ? (preferCpad ? " · CPAD" : " · WDPA") : ""} ${label}`;
     cell.setAttribute("aria-label", cell.title);
     cell.setAttribute("aria-pressed", showSelection && i === selected);
   });
 
   siteButtons.forEach((el, i) => el.setAttribute("aria-pressed", sites[i].id === selectedSite));
-  mapLayers.forEach(({path, highlight, isPolygon}, i) => {
-    path.setStyle({
-      color: isPolygon ? "#13242e" : colors[i],
+  mapLayers.forEach(({path, cpadPath, metricPath, highlight, isPolygon}, i) => {
+    const p = rows[i];
+    const polygonStyle = color => ({
+      color: isPolygon ? "#13242e" : color,
       weight: isPolygon ? 1 : 7,
-      fillColor: colors[i],
+      fillColor: color,
       fillOpacity: 0.82
     });
+    path.setStyle(polygonStyle(col(p.score)));
+    metricPath.setStyle(polygonStyle(colors[i]));
+    if (cpadPath) {
+      const color = col(cpadScores[p.bin]);
+      cpadPath.setStyle(scoreVisibility[0]
+        ? {color, weight: 3, dashArray: "4 3", fillOpacity: 0}
+        : {...polygonStyle(color), dashArray: null});
+    }
     highlight.setStyle({opacity: showSelection && i === selected ? 1 : 0});
   });
 }
@@ -639,7 +674,12 @@ function schematicLine(i, properties) {
 }
 
 function showOverview() {
-  if (corridor?.getBounds().isValid()) map.fitBounds(corridor.getBounds(), {padding: [25, 25]});
+  if (!mapLayers.length) return;
+  const bounds = L.latLngBounds(mapLayers.flatMap(({path}) => {
+    const extent = path.getBounds();
+    return [extent.getSouthWest(), extent.getNorthEast()];
+  }));
+  map.fitBounds(bounds, {padding: [25, 25]});
 }
 
 async function loadCorridorData() {
@@ -745,6 +785,34 @@ async function loadMap(corridorData) {
   addProtectedAreaOverlays();
 
   const features = await corridorData;
+  try {
+    const response = await fetch("data/cpad_habitat_scores_2026.json");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const scores = await response.json();
+    if (Object.keys(scores).length !== rows.length ||
+        rows.some(({bin}) => !Number.isFinite(scores[bin]) || scores[bin] < 0 || scores[bin] > 1)) {
+      throw new Error("Expected one valid CPAD habitat score per bin.");
+    }
+    cpadScores = scores;
+  } catch (error) {
+    console.warn("CPAD habitat scores unavailable.", error);
+  }
+
+  wdpaScoreLayer = L.layerGroup();
+  cpadScoreLayer = L.layerGroup();
+  otherMetricLayer = L.layerGroup();
+  map.createPane("cpadScores").style.zIndex = 410;
+  layerControl.addOverlay(wdpaScoreLayer, "Habitat score · WDPA");
+  if (Object.keys(cpadScores).length) layerControl.addOverlay(cpadScoreLayer, "Habitat score · CPAD 2026");
+  syncMetricLayers();
+  map.on("overlayadd overlayremove", event => {
+    const index = [wdpaScoreLayer, cpadScoreLayer].indexOf(event.layer);
+    if (switchingMetric || index < 0) return;
+    scoreVisibility[index] = event.type === "overlayadd";
+    metric = METRICS[0];
+    syncMetricLayers();
+    refresh();
+  });
 
   let missingPolygons = 0;
   rows.forEach((p, i) => {
@@ -759,14 +827,19 @@ async function loadMap(corridorData) {
       createShape({color: "#e08a4c", weight: isPolygon ? 4 : 12, dashArray: "4 6",
         fill: false, interactive: false}).addTo(corridor);
     }
-    const path = createShape({}).addTo(corridor);
+    const path = createShape({}).addTo(wdpaScoreLayer);
+    const metricPath = createShape({}).addTo(otherMetricLayer);
+    const cpadPath = Number.isFinite(cpadScores[p.bin])
+      ? createShape({pane: "cpadScores"}).addTo(cpadScoreLayer) : null;
     const highlight = createShape({pane: "selection", color: "white", weight: isPolygon ? 3 : 2,
       opacity: 0, fill: false, interactive: false}).addTo(map);
     // A dashed centre stroke leaves the selected schematic bin's colour visible.
     if (!isPolygon) highlight.setStyle({dashArray: "4 3"});
-    path.bindTooltip(readout(i), {sticky: true});
-    path.on("click", () => selectBin(i));
-    mapLayers.push({path, highlight, isPolygon, line});
+    [path, metricPath, cpadPath].filter(Boolean).forEach(shape => {
+      shape.bindTooltip(readout(i), {sticky: true});
+      shape.on("click", () => selectBin(i));
+    });
+    mapLayers.push({path, cpadPath, metricPath, highlight, isPolygon, line});
   });
 
   [

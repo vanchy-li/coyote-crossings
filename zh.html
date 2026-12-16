@@ -80,6 +80,10 @@ h1{font-weight:800;font-size:clamp(30px,4.6vw,48px);line-height:1.05;letter-spac
 #ht-table td{white-space:nowrap}
 #ht-table td:first-child{white-space:normal;min-width:7em}
 #ht-table .ht-sig{font-weight:700}
+.rd-chart{margin:12px 0 4px}
+.rd-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.rd-chart .rd-rk{color:light-dark(#1f5f8b,#7fb6df)}
+.rd-chart .rd-bc{color:light-dark(#7b3294,#c9a0ff)}
 .ht-notes{font-size:14px;color:var(--mute);padding-left:18px}
 .ht-notes li{margin:4px 0}
 .sensitivity-context h4{margin:8px 0 4px;font-size:15px}
@@ -178,6 +182,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
         <ul>
           <li>Metcalf 至 Bailey 路杀热点（第 1–15 段）平均分为 <strong>0.586</strong>，其余路段（第 16–64 段）为 <strong>0.447</strong>。这一差异在 WDPA 保护地数据下统计显著（Newey–West p &lt; 0.01），换用更完整的 CPAD 2026a 后不显著（p = 0.34），见<a href="#hotspot-test" class="open-ht">显著性检验</a>。</li>
           <li>优先踏查<strong>第 11 段</strong>（有历史路杀记录、排名较稳定）和<strong>第 44 段</strong>（有山猫穿越记录、三种方案下排名均上升）。</li>
+          <li>反向检验：山猫穿越和<strong>自然覆盖</strong>对得上（AUC 0.92）；路杀则集中在建筑少、靠近 Coyote Creek 和保护地的开阔北段，现有数据分不出这三者中哪个在起作用。见<a href="#record-drivers" class="open-rd">反向检验</a>。</li>
           <li>初筛的主要局限包括：距离环使用直线距离，WDPA 漏掉部分地方保护地，灌溉农田也可能呈现较高的 NDVI。</li>
         </ul>
       </section>
@@ -329,6 +334,18 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
         <li><strong>窗口排名。</strong>把热点段的差值与沿路所有 50 个"连续 15 段"窗口的差值比较后的名次（1 = 最大）。</li>
         <li><strong>差异来自哪里。</strong>2026 年热点段并不更绿（NDVI −0.064，p = 0.41），自然覆盖略高（+0.132，p = 0.15）。差距主要来自 WDPA 保护地邻近度（+0.349）。换用 CPAD 后，南段也靠近保护地，邻近度差距降到 +0.072。</li>
         <li><strong>数据说明。</strong>2019 年和其他评分方案下的 CPAD 邻近度，由 CPAD 2026a 等权分数反推得到（3 × 分数 − NDVI − 自然覆盖）。<a href="data/hotspot_significance.csv" download>下载全部检验结果（CSV）</a>，含 Welch、Mann–Whitney 检验和效应量。</li>
+      </ul>
+    </details>
+    <details class="method-explorer section-disclosure" id="record-drivers">
+      <summary>反向检验：什么解释了记录出现的位置？</summary>
+      <p><strong>山猫穿越看自然覆盖，路杀看开阔的北段。</strong>自然覆盖能区分出 8 个有山猫穿越的路段（AUC 0.92）。有路杀的路段建筑更少（AUC 0.21）、离溪流更近（0.22）、离 WDPA 保护地更近（0.85）。山谷宽度、高差、坡度、NDVI 和支路数量对两者都没有解释力。</p>
+      <div id="rd-chart" class="rd-chart" role="img" aria-label="12 个指标对路杀路段和山猫穿越路段的 AUC。路杀：建设用地、保护地邻近度和溪流距离通过平移检验；山猫：自然覆盖和栖息地分数。"></div>
+      <ul class="ht-notes">
+        <li><strong>检验什么。</strong>反过来问：哪些路段指标能把有记录的路段和没记录的路段区分开。记录来自 2019 年报告图 4，按每 1/8 英里汇总：16 段有路杀，8 段有山猫穿越。AUC 是"有记录路段的指标值高于无记录路段"的概率；0.5 表示无法区分，低于 0.5 表示有记录的地方数值更低。</li>
+        <li><strong>空间检验。</strong>记录会扎堆，所以把整串记录沿路平移 63 次，比较真实位置的 AUC 是否比平移后的更极端。实心点表示超过至少 95% 的平移结果（p ≤ 0.05；p 最小只能到 1/64 ≈ 0.016）。</li>
+        <li><strong>北段效应拆不开。</strong>溪流距离和沿路位置高度相关（r = +0.90），和 WDPA 保护地邻近度也高度相关（r = −0.78）。两个指标同时放进模型时，建设用地在溪流距离旁边仍然成立（平移检验 p = 0.016），但没有任何一组能把建设用地和保护地邻近度分开。</li>
+        <li><strong>意味着什么。</strong>栖息地分数更能说明山猫在哪里过路（AUC 0.92），而不是动物在哪里被撞。要拆开北段的几个因素，需要车流量或车速、精确的路杀坐标，或者其他道路的对照记录。</li>
+        <li><strong>数据。</strong>新指标来自 Earth Engine：USGS 3DEP 10 米 DEM（到坡度约 15% 以上陡坡的距离、1 公里内高差、平均坡度）、MERIT Hydro（集水面积 5 km² 以上的河道、高出水道高度）和 TIGER 2016 支路。阈值是初始选择，尚未换值重跑。下载：<a href="data/roadkill_bobcat_predictors.csv" download>检验结果（CSV）</a> · <a href="data/monterey_bins_extra_indicators.csv" download>每段新指标（CSV）</a> · <a href="gee/monterey_extra_indicators.js" download>Earth Engine 脚本</a>。</li>
       </ul>
     </details>
     <p class="note">优先调查第 11 段（路杀）和第 44 段（山猫穿越）。</p>
@@ -1251,6 +1268,50 @@ function renderHotspotTest() {
   if (location.hash === "#hotspot-test") $("hotspot-test").open = true;
 }
 renderHotspotTest();
+
+// Reverse check: which indicators separate bins with roadkill / bobcat records (computed offline; see data/roadkill_bobcat_predictors.csv)
+const RD = [{"o": "roadkill", "i": "Distance to steep slope", "a": 0.401, "p": 0.5781}, {"o": "roadkill", "i": "Local relief (1 km)", "a": 0.548, "p": 0.8594}, {"o": "roadkill", "i": "Mean slope", "a": 0.518, "p": 0.875}, {"o": "roadkill", "i": "Distance to stream (mean)", "a": 0.242, "p": 0.0312}, {"o": "roadkill", "i": "Distance to stream (min)", "a": 0.223, "p": 0.0156}, {"o": "roadkill", "i": "Height above drainage", "a": 0.652, "p": 0.125}, {"o": "roadkill", "i": "Side roads", "a": 0.538, "p": 0.7656}, {"o": "roadkill", "i": "Built-up", "a": 0.206, "p": 0.0156}, {"o": "roadkill", "i": "PA proximity \u00b7 WDPA", "a": 0.848, "p": 0.0156}, {"o": "roadkill", "i": "PA proximity \u00b7 CPAD", "a": 0.799, "p": 0.0156}, {"o": "roadkill", "i": "Natural cover", "a": 0.658, "p": 0.0938}, {"o": "roadkill", "i": "Habitat score \u00b7 WDPA", "a": 0.704, "p": 0.1719}, {"o": "bobcat", "i": "Distance to steep slope", "a": 0.375, "p": 0.3906}, {"o": "bobcat", "i": "Local relief (1 km)", "a": 0.578, "p": 0.5625}, {"o": "bobcat", "i": "Mean slope", "a": 0.703, "p": 0.0938}, {"o": "bobcat", "i": "Distance to stream (mean)", "a": 0.272, "p": 0.3125}, {"o": "bobcat", "i": "Distance to stream (min)", "a": 0.276, "p": 0.2812}, {"o": "bobcat", "i": "Height above drainage", "a": 0.708, "p": 0.2656}, {"o": "bobcat", "i": "Side roads", "a": 0.573, "p": 0.6875}, {"o": "bobcat", "i": "Built-up", "a": 0.388, "p": 0.5}, {"o": "bobcat", "i": "PA proximity \u00b7 WDPA", "a": 0.603, "p": 0.6562}, {"o": "bobcat", "i": "PA proximity \u00b7 CPAD", "a": 0.654, "p": 0.3906}, {"o": "bobcat", "i": "Natural cover", "a": 0.922, "p": 0.0469}, {"o": "bobcat", "i": "Habitat score \u00b7 WDPA", "a": 0.922, "p": 0.0469}];
+const RD_ORDER = ["Built-up", "PA proximity \u00b7 WDPA", "PA proximity \u00b7 CPAD", "Natural cover", "Habitat score \u00b7 WDPA", "Distance to stream (min)", "Distance to stream (mean)", "Height above drainage", "Distance to steep slope", "Local relief (1 km)", "Mean slope", "Side roads"];
+const RD_L = {"names": {"Built-up": "建设用地", "PA proximity · WDPA": "保护地邻近 · WDPA", "PA proximity · CPAD": "保护地邻近 · CPAD", "Natural cover": "自然覆盖", "Habitat score · WDPA": "栖息地分数 · WDPA", "Distance to stream (min)": "到溪流最近距离", "Distance to stream (mean)": "到溪流平均距离", "Height above drainage": "高出水道高度", "Distance to steep slope": "到陡坡距离", "Local relief (1 km)": "1 公里内高差", "Mean slope": "平均坡度", "Side roads": "支路数量"}, "titles": {"roadkill": "有路杀的路段（64 段中 16 段）", "bobcat": "有山猫穿越的路段（64 段中 8 段）"}, "axis": "AUC（0.5 = 无法区分）", "sig": "平移检验成立（p ≤ 0.05）", "ns": "不成立"};
+function renderRecordDrivers() {
+  const host = $("rd-chart"); if (!host) return;
+  const get = (o, i) => RD.find(r => r.o === o && r.i === i);
+  const draw = () => {
+    const W = host.clientWidth || 600, stack = W < 620, narrow = W < 420;
+    const labelW = narrow ? W * 0.44 : Math.min(150, W * 0.3), rowH = 22, top = 26, axisH = 40, n = RD_ORDER.length;
+    const panelW = stack ? W : (W - 24) / 2, plotH = n * rowH;
+    let svg = "";
+    [["roadkill", "rd-rk"], ["bobcat", "rd-bc"]].forEach(([o, cls], k) => {
+      const ox = stack ? 0 : k * (panelW + 24), oy = stack ? k * (top + plotH + axisH + 12) : 0;
+      const x0 = ox + labelW, x1 = ox + panelW - 8, X = v => x0 + v * (x1 - x0);
+      svg += `<text x="${ox}" y="${oy + 14}" font-size="14" font-weight="600" fill="var(--ink)">${RD_L.titles[o]}</text>`;
+      svg += `<line x1="${X(0.5)}" x2="${X(0.5)}" y1="${oy + top - 4}" y2="${oy + top + plotH}" stroke="var(--mute)" stroke-dasharray="4 3"/>`;
+      const sepY = oy + top + 5 * rowH;
+      svg += `<line x1="${ox}" x2="${x1}" y1="${sepY}" y2="${sepY}" stroke="var(--rule)"/>`;
+      RD_ORDER.forEach((name, i) => {
+        const r = get(o, name), cy = oy + top + i * rowH + rowH / 2, sig = r.p <= 0.05;
+        svg += `<text x="${x0 - 8}" y="${cy + 4}" text-anchor="end" font-size="${narrow ? 10 : 12}" fill="var(--ink)">${RD_L.names[name]}</text>`;
+        svg += `<line x1="${X(0.5)}" x2="${X(r.a)}" y1="${cy}" y2="${cy}" stroke="var(--rule)" stroke-width="1.5"/>`;
+        svg += `<g class="${cls}"><circle cx="${X(r.a)}" cy="${cy}" r="5" stroke="currentColor" stroke-width="2" fill="${sig ? "currentColor" : "var(--panel, var(--bg))"}"><title>${RD_L.names[name]}: AUC ${r.a.toFixed(2)}, p = ${r.p.toFixed(3)}</title></circle></g>`;
+      });
+      const ay = oy + top + plotH;
+      svg += `<line x1="${x0}" x2="${x1}" y1="${ay}" y2="${ay}" stroke="var(--rule)"/>`;
+      [0, 0.25, 0.5, 0.75, 1].forEach(t => {
+        svg += `<line x1="${X(t)}" x2="${X(t)}" y1="${ay}" y2="${ay + 4}" stroke="var(--mute)"/><text x="${X(t)}" y="${ay + 16}" text-anchor="middle" font-size="11" fill="var(--mute)">${t}</text>`;
+      });
+      svg += `<text x="${narrow ? ox + panelW / 2 : (x0 + x1) / 2}" y="${ay + 32}" text-anchor="middle" font-size="${narrow ? 11 : 12}" fill="var(--ink)">${RD_L.axis}</text>`;
+    });
+    const H = (stack ? 2 * (top + plotH + axisH) + 12 : top + plotH + axisH) + (narrow ? 44 : 24), ly = H - (narrow ? 28 : 8);
+    const lx1 = narrow ? 8 : W / 2 - 150, lx2 = narrow ? 8 : W / 2 + 40, ly2 = narrow ? ly + 20 : ly;
+    svg += `<g font-size="12" fill="var(--ink)"><circle cx="${lx1}" cy="${ly - 4}" r="5" fill="var(--mute)"/><text x="${lx1 + 10}" y="${ly}">${RD_L.sig}</text><circle cx="${lx2}" cy="${ly2 - 4}" r="5" fill="none" stroke="var(--mute)" stroke-width="2"/><text x="${lx2 + 10}" y="${ly2}">${RD_L.ns}</text></g>`;
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${svg}</svg>`;
+  };
+  draw();
+  const rdObserver = new ResizeObserver(draw); rdObserver.observe(host);
+  document.querySelectorAll("a.open-rd").forEach(a => a.addEventListener("click", () => { $("record-drivers").open = true; }));
+  if (location.hash === "#record-drivers") $("record-drivers").open = true;
+}
+renderRecordDrivers();
 </script>
 </body>
 </html>

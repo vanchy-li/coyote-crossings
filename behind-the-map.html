@@ -194,6 +194,10 @@ footer a{color:inherit}
     <h3>Is the gap statistically significant?</h3>
     <p>Only with WDPA. Across all 12 combinations of the three sensitivity checks (scoring scheme × NDVI year × protected-area data), the hotspot's lead holds in 5 of 6 WDPA versions and in none of the 6 CPAD versions. Most of the gap comes from distance to protected land; the hotspot is not greener than the rest of the road. With the more complete CPAD data, southern bins are also near protected land, and the gap shrinks to a size that chance could explain.</p>
     <p class="mute">Neighbouring bins resemble each other, so the test uses Newey–West intervals, which allow for that. The full table is in the dashboard's <a href="index.html#hotspot-test">significance tests</a>.</p>
+    <h3>Reverse check: what explains the records?</h3>
+    <p>Instead of asking whether the hotspot scores higher, you can turn the question around: which indicators separate bins with records from bins without? Bobcat crossings line up with natural cover (AUC 0.92, where 0.5 means no separation). Roadkill lines up with the open north end: less built-up land, closer to Coyote Creek and closer to protected land. Those three change together along the road, so this data cannot say which one matters. Valley width, slope, NDVI and side roads explain neither.</p>
+    <p>So the habitat score is better at showing where bobcats cross than where animals are struck. Separating the north-end factors would need traffic volume or speed, exact roadkill coordinates, or records from other roads.</p>
+    <p class="mute">Each result is checked against the record pattern shifted along the road, so clustered records don't create false signals. Details are in the dashboard's <a href="index.html#record-drivers">reverse check</a>.</p>
     <p>The lowest score inside the hotspot is bin 14 (0.41), just north of the Bailey intersection near the proposed overcrossing. The large habitat that bridge would connect lies beyond 150 m, so a low roadside score doesn't argue against the site; it points to approaches and guide fencing as things to check in the field.</p>
   </div>
   <div>
@@ -287,6 +291,7 @@ footer a{color:inherit}
       <dt>Normalize</dt><dd>Rescale values with different units to 0–1 so they can be combined</dd>
       <dt>Georeferencing</dt><dd>Aligning positions on an image to real-world coordinates</dd>
       <dt>Sensitivity analysis</dt><dd>Changing an assumption to see if the conclusion holds</dd>
+      <dt>AUC</dt><dd>The chance that a bin with a record has a higher value than a bin without; 0.5 means no separation</dd>
       <dt>Under / overcrossing</dt><dd>A passage beneath / a bridge over the road for wildlife</dd>
     </dl>
   </div>
@@ -393,6 +398,10 @@ footer a{color:inherit}
     <h3>这个差距在统计上显著吗？</h3>
     <p>只在 WDPA 下显著。三项敏感性检验的全部 12 种组合（评分方案 × NDVI 年份 × 保护地数据）中，热点段领先这一点在 6 个 WDPA 版本里有 5 个成立，在 6 个 CPAD 版本里一个都不成立。差距主要来自离保护地的距离：热点段其实并不比其他路段更绿。换成更完整的 CPAD 后，南段也靠近保护地，差距缩小到可能只是偶然的程度。</p>
     <p class="mute">相邻路段的分数彼此相似，所以检验用的是考虑了这种相关性的 Newey–West 区间。完整表格见仪表盘的<a href="zh.html#hotspot-test">显著性检验</a>。</p>
+    <h3>反向检验：什么解释了记录的位置？</h3>
+    <p>除了问"热点段分数是否更高"，还可以反过来问：哪些指标能把有记录的路段和没记录的路段区分开？山猫穿越和自然覆盖对得上（AUC 0.92，0.5 表示无法区分）。路杀则对应开阔的北段：建筑少、离 Coyote Creek 近、离保护地近。这三者沿着公路一起变化，所以现有数据说不清是哪一个在起作用。山谷宽度、坡度、NDVI 和支路数量对两者都没有解释力。</p>
+    <p>也就是说，栖息地分数更能说明山猫在哪里过路，而不是动物在哪里被撞。要拆开北段的几个因素，需要车流量或车速、精确的路杀坐标，或者其他道路的对照记录。</p>
+    <p class="mute">每个结果都和"整串记录沿路平移后"的结果比较过，避免扎堆的记录造成假信号。详见仪表盘的<a href="zh.html#record-drivers">反向检验</a>。</p>
     <p>热点段里分数最低的是第 14 段（0.41），就在 Bailey 路口北边，靠近建议的上跨桥。桥要连接的大片栖息地在 150 米之外，所以路边分数低不说明选址有问题，而是提示要去现场检查两侧引道和导向围栏。</p>
   </div>
   <div>
@@ -486,6 +495,7 @@ footer a{color:inherit}
       <dt>归一化</dt><dd>把不同单位的数缩放到 0–1，方便合并</dd>
       <dt>配准</dt><dd>把图片上的位置对齐到真实地理坐标</dd>
       <dt>敏感性分析</dt><dd>换一种假设，看结论变不变</dd>
+      <dt>AUC</dt><dd>有记录路段的指标值高于无记录路段的概率，0.5 表示无法区分</dd>
       <dt>下穿 / 上跨</dt><dd>动物从路下面的通道 / 路上方的桥过路</dd>
     </dl>
   </div>

@@ -80,6 +80,10 @@ h1{font-weight:800;font-size:clamp(30px,4.6vw,48px);line-height:1.05;letter-spac
 #ht-table td{white-space:nowrap}
 #ht-table td:first-child{white-space:normal;min-width:7em}
 #ht-table .ht-sig{font-weight:700}
+.rd-chart{margin:12px 0 4px}
+.rd-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.rd-chart .rd-rk{color:light-dark(#1f5f8b,#7fb6df)}
+.rd-chart .rd-bc{color:light-dark(#7b3294,#c9a0ff)}
 .ht-notes{font-size:14px;color:var(--mute);padding-left:18px}
 .ht-notes li{margin:4px 0}
 .sensitivity-context h4{margin:8px 0 4px;font-size:15px}
@@ -178,6 +182,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
         <ul>
           <li>The Metcalf–Bailey roadkill hotspot averaged <strong>0.586</strong> (bins 1–15), compared with <strong>0.447</strong> for the rest of the corridor (bins 16–64). The gap is statistically significant with WDPA protected areas (Newey–West p &lt; 0.01) but not with the more complete CPAD 2026a (p = 0.34); see the <a href="#hotspot-test" class="open-ht">significance tests</a>.</li>
           <li>Survey <strong>bin 11</strong> first for its stable ranks and historical roadkill evidence, and <strong>bin 44</strong> for bobcat crossing evidence and improved ranks under all three schemes.</li>
+          <li>Reverse check: bobcat crossings line up with <strong>natural cover</strong> (AUC 0.92). Roadkill lines up with the open north end, which is less built-up and close to Coyote Creek and protected land; these data cannot tell those three apart. See the <a href="#record-drivers" class="open-rd">reverse check</a>.</li>
           <li>Screening limits include straight-line distance bins, gaps in WDPA coverage, and high NDVI in irrigated cropland.</li>
         </ul>
       </section>
@@ -329,6 +334,18 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
         <li><strong>Window rank.</strong> The hotspot's difference ranked against all 50 runs of 15 consecutive bins along the road (1 = largest).</li>
         <li><strong>What drives it.</strong> In 2026 the hotspot is not greener (NDVI −0.064, p = 0.41) and has somewhat more natural cover (+0.132, p = 0.15). Most of the gap is WDPA proximity (+0.349). With CPAD the southern bins are also near protected land, and the proximity gap falls to +0.072.</li>
         <li><strong>Data note.</strong> CPAD proximity for the 2019 and alternative-scheme variants is derived from the CPAD 2026a equal-weight scores (3 × score − NDVI − natural cover). <a href="data/hotspot_significance.csv" download>Download all test results (CSV)</a>, including Welch, Mann–Whitney and effect sizes.</li>
+      </ul>
+    </details>
+    <details class="method-explorer section-disclosure" id="record-drivers">
+      <summary>Reverse check: what explains where records were made?</summary>
+      <p><strong>Bobcat crossings track natural cover; roadkill tracks the open north end.</strong> Natural cover separates the 8 bobcat-crossing bins (AUC 0.92). Roadkill bins are less built-up (AUC 0.21), closer to streams (0.22) and closer to WDPA protected land (0.85). Valley width, relief, slope, NDVI and side roads explain neither.</p>
+      <div id="rd-chart" class="rd-chart" role="img" aria-label="AUC of 12 indicators for roadkill and bobcat-crossing bins. Roadkill: built-up land, protected-area proximity and stream distance hold under spatial shifts. Bobcat: natural cover and the habitat score."></div>
+      <ul class="ht-notes">
+        <li><strong>What is tested.</strong> The reverse question: which bin indicators separate bins with records from bins without. Records are the 2019 report's Figure 4 groups per 1/8 mile: roadkill in 16 bins, bobcat crossings in 8. AUC is the chance that a bin with a record has a higher value than one without; 0.5 means no separation, and values below 0.5 mean lower values where records are.</li>
+        <li><strong>Spatial check.</strong> Records cluster, so each AUC is compared with 63 versions of the record pattern shifted along the road. Filled markers beat at least 95% of the shifts (p ≤ 0.05; the smallest possible p is 1/64 ≈ 0.016).</li>
+        <li><strong>The north end cannot be split.</strong> Stream distance follows position along the road (r = +0.90) and WDPA proximity (r = −0.78). In two-indicator models, built-up land still holds next to stream distance (shift p = 0.016), but no pair separates built-up land from protected-area proximity.</li>
+        <li><strong>What it means.</strong> The habitat score describes where bobcats cross (AUC 0.92) better than where animals are struck. Traffic volume or speed, exact roadkill coordinates, or records from other roads would be needed to separate the north-end factors.</li>
+        <li><strong>Data.</strong> New indicators come from Earth Engine: USGS 3DEP 10 m (distance to slopes over about 15%, relief within 1 km, mean slope), MERIT Hydro (channels draining over 5 km², height above drainage) and TIGER 2016 side roads. These thresholds are first choices and have not yet been varied. Downloads: <a href="data/roadkill_bobcat_predictors.csv" download>test results (CSV)</a> · <a href="data/monterey_bins_extra_indicators.csv" download>new indicators per bin (CSV)</a> · <a href="gee/monterey_extra_indicators.js" download>Earth Engine script</a>.</li>
       </ul>
     </details>
     <p class="note">Prioritize bin 11 for roadkill investigations and bin 44 for bobcat crossing investigations.</p>
@@ -1251,6 +1268,50 @@ function renderHotspotTest() {
   if (location.hash === "#hotspot-test") $("hotspot-test").open = true;
 }
 renderHotspotTest();
+
+// Reverse check: which indicators separate bins with roadkill / bobcat records (computed offline; see data/roadkill_bobcat_predictors.csv)
+const RD = [{"o": "roadkill", "i": "Distance to steep slope", "a": 0.401, "p": 0.5781}, {"o": "roadkill", "i": "Local relief (1 km)", "a": 0.548, "p": 0.8594}, {"o": "roadkill", "i": "Mean slope", "a": 0.518, "p": 0.875}, {"o": "roadkill", "i": "Distance to stream (mean)", "a": 0.242, "p": 0.0312}, {"o": "roadkill", "i": "Distance to stream (min)", "a": 0.223, "p": 0.0156}, {"o": "roadkill", "i": "Height above drainage", "a": 0.652, "p": 0.125}, {"o": "roadkill", "i": "Side roads", "a": 0.538, "p": 0.7656}, {"o": "roadkill", "i": "Built-up", "a": 0.206, "p": 0.0156}, {"o": "roadkill", "i": "PA proximity \u00b7 WDPA", "a": 0.848, "p": 0.0156}, {"o": "roadkill", "i": "PA proximity \u00b7 CPAD", "a": 0.799, "p": 0.0156}, {"o": "roadkill", "i": "Natural cover", "a": 0.658, "p": 0.0938}, {"o": "roadkill", "i": "Habitat score \u00b7 WDPA", "a": 0.704, "p": 0.1719}, {"o": "bobcat", "i": "Distance to steep slope", "a": 0.375, "p": 0.3906}, {"o": "bobcat", "i": "Local relief (1 km)", "a": 0.578, "p": 0.5625}, {"o": "bobcat", "i": "Mean slope", "a": 0.703, "p": 0.0938}, {"o": "bobcat", "i": "Distance to stream (mean)", "a": 0.272, "p": 0.3125}, {"o": "bobcat", "i": "Distance to stream (min)", "a": 0.276, "p": 0.2812}, {"o": "bobcat", "i": "Height above drainage", "a": 0.708, "p": 0.2656}, {"o": "bobcat", "i": "Side roads", "a": 0.573, "p": 0.6875}, {"o": "bobcat", "i": "Built-up", "a": 0.388, "p": 0.5}, {"o": "bobcat", "i": "PA proximity \u00b7 WDPA", "a": 0.603, "p": 0.6562}, {"o": "bobcat", "i": "PA proximity \u00b7 CPAD", "a": 0.654, "p": 0.3906}, {"o": "bobcat", "i": "Natural cover", "a": 0.922, "p": 0.0469}, {"o": "bobcat", "i": "Habitat score \u00b7 WDPA", "a": 0.922, "p": 0.0469}];
+const RD_ORDER = ["Built-up", "PA proximity \u00b7 WDPA", "PA proximity \u00b7 CPAD", "Natural cover", "Habitat score \u00b7 WDPA", "Distance to stream (min)", "Distance to stream (mean)", "Height above drainage", "Distance to steep slope", "Local relief (1 km)", "Mean slope", "Side roads"];
+const RD_L = {"names": {"Built-up": "Built-up", "PA proximity · WDPA": "Near PA · WDPA", "PA proximity · CPAD": "Near PA · CPAD", "Natural cover": "Natural cover", "Habitat score · WDPA": "Score · WDPA", "Distance to stream (min)": "Stream dist. (min)", "Distance to stream (mean)": "Stream dist. (mean)", "Height above drainage": "Above drainage", "Distance to steep slope": "Steep-slope dist.", "Local relief (1 km)": "Relief (1 km)", "Mean slope": "Mean slope", "Side roads": "Side roads"}, "titles": {"roadkill": "Roadkill bins (16 of 64)", "bobcat": "Bobcat-crossing bins (8 of 64)"}, "axis": "AUC (0.5 = no separation)", "sig": "Holds under shifts (p ≤ 0.05)", "ns": "Does not hold"};
+function renderRecordDrivers() {
+  const host = $("rd-chart"); if (!host) return;
+  const get = (o, i) => RD.find(r => r.o === o && r.i === i);
+  const draw = () => {
+    const W = host.clientWidth || 600, stack = W < 620, narrow = W < 420;
+    const labelW = narrow ? W * 0.44 : Math.min(150, W * 0.3), rowH = 22, top = 26, axisH = 40, n = RD_ORDER.length;
+    const panelW = stack ? W : (W - 24) / 2, plotH = n * rowH;
+    let svg = "";
+    [["roadkill", "rd-rk"], ["bobcat", "rd-bc"]].forEach(([o, cls], k) => {
+      const ox = stack ? 0 : k * (panelW + 24), oy = stack ? k * (top + plotH + axisH + 12) : 0;
+      const x0 = ox + labelW, x1 = ox + panelW - 8, X = v => x0 + v * (x1 - x0);
+      svg += `<text x="${ox}" y="${oy + 14}" font-size="14" font-weight="600" fill="var(--ink)">${RD_L.titles[o]}</text>`;
+      svg += `<line x1="${X(0.5)}" x2="${X(0.5)}" y1="${oy + top - 4}" y2="${oy + top + plotH}" stroke="var(--mute)" stroke-dasharray="4 3"/>`;
+      const sepY = oy + top + 5 * rowH;
+      svg += `<line x1="${ox}" x2="${x1}" y1="${sepY}" y2="${sepY}" stroke="var(--rule)"/>`;
+      RD_ORDER.forEach((name, i) => {
+        const r = get(o, name), cy = oy + top + i * rowH + rowH / 2, sig = r.p <= 0.05;
+        svg += `<text x="${x0 - 8}" y="${cy + 4}" text-anchor="end" font-size="${narrow ? 10 : 12}" fill="var(--ink)">${RD_L.names[name]}</text>`;
+        svg += `<line x1="${X(0.5)}" x2="${X(r.a)}" y1="${cy}" y2="${cy}" stroke="var(--rule)" stroke-width="1.5"/>`;
+        svg += `<g class="${cls}"><circle cx="${X(r.a)}" cy="${cy}" r="5" stroke="currentColor" stroke-width="2" fill="${sig ? "currentColor" : "var(--panel, var(--bg))"}"><title>${RD_L.names[name]}: AUC ${r.a.toFixed(2)}, p = ${r.p.toFixed(3)}</title></circle></g>`;
+      });
+      const ay = oy + top + plotH;
+      svg += `<line x1="${x0}" x2="${x1}" y1="${ay}" y2="${ay}" stroke="var(--rule)"/>`;
+      [0, 0.25, 0.5, 0.75, 1].forEach(t => {
+        svg += `<line x1="${X(t)}" x2="${X(t)}" y1="${ay}" y2="${ay + 4}" stroke="var(--mute)"/><text x="${X(t)}" y="${ay + 16}" text-anchor="middle" font-size="11" fill="var(--mute)">${t}</text>`;
+      });
+      svg += `<text x="${narrow ? ox + panelW / 2 : (x0 + x1) / 2}" y="${ay + 32}" text-anchor="middle" font-size="${narrow ? 11 : 12}" fill="var(--ink)">${RD_L.axis}</text>`;
+    });
+    const H = (stack ? 2 * (top + plotH + axisH) + 12 : top + plotH + axisH) + (narrow ? 44 : 24), ly = H - (narrow ? 28 : 8);
+    const lx1 = narrow ? 8 : W / 2 - 150, lx2 = narrow ? 8 : W / 2 + 40, ly2 = narrow ? ly + 20 : ly;
+    svg += `<g font-size="12" fill="var(--ink)"><circle cx="${lx1}" cy="${ly - 4}" r="5" fill="var(--mute)"/><text x="${lx1 + 10}" y="${ly}">${RD_L.sig}</text><circle cx="${lx2}" cy="${ly2 - 4}" r="5" fill="none" stroke="var(--mute)" stroke-width="2"/><text x="${lx2 + 10}" y="${ly2}">${RD_L.ns}</text></g>`;
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${svg}</svg>`;
+  };
+  draw();
+  const rdObserver = new ResizeObserver(draw); rdObserver.observe(host);
+  document.querySelectorAll("a.open-rd").forEach(a => a.addEventListener("click", () => { $("record-drivers").open = true; }));
+  if (location.hash === "#record-drivers") $("record-drivers").open = true;
+}
+renderRecordDrivers();
 </script>
 </body>
 </html>

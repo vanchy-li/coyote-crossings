@@ -190,7 +190,10 @@ footer a{color:inherit}
     <p>The score reflects habitat only. <b>Roadkill is not part of it.</b> Roadkill and crossing records are layered separately for comparison, so the two stay independent.</p>
     <p>Record locations were read from figures in the 2019 report, which summarizes observations per 1/8 mile. Intersections in those figures were matched to U.S. Census Bureau road centerlines (TIGERweb). This <b>georeferencing</b> makes locations approximate, about ±200 m.</p>
     <h3>How to read it</h3>
-    <p>The hotspot scores higher on average than the rest of the road: where roadside habitat is good, animals attempt crossings more often and are struck more often. Those are the places where crossings matter.</p>
+    <p>The hotspot scores higher on average than the rest of the road. One reading: where roadside habitat is good, animals attempt crossings more often and are struck more often. How solid that gap is depends on the protected-area data, as the test below shows.</p>
+    <h3>Is the gap statistically significant?</h3>
+    <p>Only with WDPA. Across all 12 combinations of the three sensitivity checks (scoring scheme × NDVI year × protected-area data), the hotspot's lead holds in 5 of 6 WDPA versions and in none of the 6 CPAD versions. Most of the gap comes from distance to protected land; the hotspot is not greener than the rest of the road. With the more complete CPAD data, southern bins are also near protected land, and the gap shrinks to a size that chance could explain.</p>
+    <p class="mute">Neighbouring bins resemble each other, so the test uses Newey–West intervals, which allow for that. The full table is in the dashboard's <a href="index.html#hotspot-test">significance tests</a>.</p>
     <p>The lowest score inside the hotspot is bin 14 (0.41), just north of the Bailey intersection near the proposed overcrossing. The large habitat that bridge would connect lies beyond 150 m, so a low roadside score doesn't argue against the site; it points to approaches and guide fencing as things to check in the field.</p>
   </div>
   <div>
@@ -254,7 +257,7 @@ footer a{color:inherit}
   </div>
   <div>
     <h3 style="margin-top:0">In short</h3>
-    <blockquote>Monterey Road was split into 64 eighth-mile segments, and habitat within 150 m of each side was scored from summer Sentinel-2 NDVI, ESA WorldCover natural cover, and distance to protected areas. The 2019 roadkill hotspot between Metcalf and Bailey scores higher on average, 0.59 versus 0.45 for the rest. Segments 11 and 44 stay strong across weighting schemes, so they are the first field priorities.</blockquote>
+    <blockquote>Monterey Road was split into 64 eighth-mile segments, and habitat within 150 m of each side was scored from summer Sentinel-2 NDVI, ESA WorldCover natural cover, and distance to protected areas. The 2019 roadkill hotspot between Metcalf and Bailey scores higher on average, 0.59 versus 0.45 for the rest, though that gap is statistically significant only with WDPA protected areas, not with the more complete CPAD data. Segments 11 and 44 stay strong across weighting schemes, so they are the first field priorities.</blockquote>
     <h3>FAQ</h3>
     <details><summary>Why 150 m?</summary><p>To focus on the roadside an animal passes through as it approaches the road. It is a working assumption; a rerun at 300 or 500 m would show how much it matters.</p></details>
     <details><summary>Why summer NDVI?</summary><p>California summers are dry and grass browns, so what stays green is mostly woodland and riparian habitat. The trade-off is that irrigated fields also stay green.</p></details>
@@ -386,7 +389,10 @@ footer a{color:inherit}
     <p>分数只反映栖息地，<b>没有把路杀算进去</b>。路杀和穿越记录单独叠加用来对照，两者互不影响。</p>
     <p>记录位置是从 2019 年报告的图里读出来的：报告按每 1/8 英里汇总观测，图上的路口和美国人口普查局道路中心线（TIGERweb）对齐，这一步叫<b>配准</b>，所以位置是近似的，误差约 ±200 米。</p>
     <h3>怎么解读？</h3>
-    <p>热点段的平均分比其他路段高：路边栖息地好的地方，动物更常尝试过路，也就更常被撞。这正是需要过路设施的地方。</p>
+    <p>热点段的平均分比其他路段高。一种解释是：路边栖息地好的地方，动物更常尝试过路，也就更常被撞。但这个差距有多可靠，取决于用哪套保护地数据，见下面的检验。</p>
+    <h3>这个差距在统计上显著吗？</h3>
+    <p>只在 WDPA 下显著。三项敏感性检验的全部 12 种组合（评分方案 × NDVI 年份 × 保护地数据）中，热点段领先这一点在 6 个 WDPA 版本里有 5 个成立，在 6 个 CPAD 版本里一个都不成立。差距主要来自离保护地的距离：热点段其实并不比其他路段更绿。换成更完整的 CPAD 后，南段也靠近保护地，差距缩小到可能只是偶然的程度。</p>
+    <p class="mute">相邻路段的分数彼此相似，所以检验用的是考虑了这种相关性的 Newey–West 区间。完整表格见仪表盘的<a href="zh.html#hotspot-test">显著性检验</a>。</p>
     <p>热点段里分数最低的是第 14 段（0.41），就在 Bailey 路口北边，靠近建议的上跨桥。桥要连接的大片栖息地在 150 米之外，所以路边分数低不说明选址有问题，而是提示要去现场检查两侧引道和导向围栏。</p>
   </div>
   <div>
@@ -450,7 +456,7 @@ footer a{color:inherit}
   </div>
   <div>
     <h3 style="margin-top:0">一段话总结</h3>
-    <blockquote>把蒙特雷公路切成 64 个 1/8 英里路段，用夏季 Sentinel-2 NDVI、ESA WorldCover 自然覆盖和保护地距离，给路两侧各 150 米内的栖息地打分。2019 年 Metcalf 至 Bailey 路杀热点的平均分更高（0.59 对 0.45）。第 11 和 44 段在不同权重方案下都表现稳定，是现场踏查的首选。</blockquote>
+    <blockquote>把蒙特雷公路切成 64 个 1/8 英里路段，用夏季 Sentinel-2 NDVI、ESA WorldCover 自然覆盖和保护地距离，给路两侧各 150 米内的栖息地打分。2019 年 Metcalf 至 Bailey 路杀热点的平均分更高（0.59 对 0.45），但这个差距只在 WDPA 保护地数据下统计显著，换用更完整的 CPAD 后不显著。第 11 和 44 段在不同权重方案下都表现稳定，是现场踏查的首选。</blockquote>
     <h3>常见问题</h3>
     <details><summary>为什么用 150 米？</summary><p>为了聚焦动物接近道路时直接经过的路边环境。这是一个工作假设，改成 300 或 500 米重跑，就能看出它的影响有多大。</p></details>
     <details><summary>为什么选夏天的 NDVI？</summary><p>加州夏天干，草都黄了，这时还绿的多是树林和河岸栖息地。代价是灌溉农田也会很绿。</p></details>

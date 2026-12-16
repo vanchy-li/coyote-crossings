@@ -72,6 +72,16 @@ h1{font-weight:800;font-size:clamp(30px,4.6vw,48px);line-height:1.05;letter-spac
 .sensitivity-table .site-group th{background:var(--bg);padding-top:10px}
 .sensitivity-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
 .sensitivity-context{font-size:14px;padding-left:16px;border-left:1px solid var(--rule)}
+.ht-chart{position:relative;margin:12px 0 4px}
+.ht-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.ht-chart .ht-wdpa{color:light-dark(#1f5f8b,#7fb6df)}
+.ht-chart .ht-cpad{color:var(--brown)}
+.ht-scroll{overflow-x:auto}
+#ht-table td{white-space:nowrap}
+#ht-table td:first-child{white-space:normal;min-width:7em}
+#ht-table .ht-sig{font-weight:700}
+.ht-notes{font-size:14px;color:var(--mute);padding-left:18px}
+.ht-notes li{margin:4px 0}
 .sensitivity-context h4{margin:8px 0 4px;font-size:15px}
 .sensitivity-context p{margin:4px 0 10px}
 .sensitivity-context ul{margin-top:4px}
@@ -166,7 +176,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
       <section class="key-findings" aria-labelledby="key-findings">
         <h2 id="key-findings">主要发现</h2>
         <ul>
-          <li>Metcalf 至 Bailey 路杀热点（第 1–15 段）平均分为 <strong>0.586</strong>，其余路段（第 16–64 段）为 <strong>0.447</strong>。</li>
+          <li>Metcalf 至 Bailey 路杀热点（第 1–15 段）平均分为 <strong>0.586</strong>，其余路段（第 16–64 段）为 <strong>0.447</strong>。这一差异在 WDPA 保护地数据下统计显著（Newey–West p &lt; 0.01），换用更完整的 CPAD 2026a 后不显著（p = 0.34），见<a href="#hotspot-test" class="open-ht">显著性检验</a>。</li>
           <li>优先踏查<strong>第 11 段</strong>（有历史路杀记录、排名较稳定）和<strong>第 44 段</strong>（有山猫穿越记录、三种方案下排名均上升）。</li>
           <li>初筛的主要局限包括：距离环使用直线距离，WDPA 漏掉部分地方保护地，灌溉农田也可能呈现较高的 NDVI。</li>
         </ul>
@@ -308,6 +318,19 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
             <li><strong>持续靠前：第 45 段。</strong> 六种组合均在前 8 名，2026 年较 2019 年上升 3–5 位。</li>
           </ul>
           <p>这些是更换 NDVI 输入后的相对排名变化。两年分别归一化，其他评分分项固定。</p>
+    <details class="method-explorer section-disclosure" id="hotspot-test">
+      <summary>热点段的差异在统计上显著吗？</summary>
+      <p><strong>只在 WDPA 下显著。</strong>热点段分数更高这一点，在 6 个 WDPA 版本中有 5 个成立（95% 区间全在 0 以上），在 6 个 CPAD 2026a 版本中一个都不成立。</p>
+      <div id="ht-chart" class="ht-chart" role="img" aria-label="12 个版本的热点段减其余路段差值及 95% 区间：WDPA 6 个中 5 个在 0 以上，CPAD 2026a 6 个中 0 个"></div>
+      <div class="ht-scroll"><table class="sensitivity-table" id="ht-table"></table></div>
+      <ul class="ht-notes">
+        <li><strong>检验什么。</strong>第 1–15 段（2019 年路杀热点）的平均分减去第 16–64 段的平均分，覆盖三项敏感性分析的所有组合：评分方案（3 种）× NDVI 年份（2 个）× 保护地数据（2 套）。</li>
+        <li><strong>为什么用这种区间。</strong>相邻路段的分数相关（滞后一段的相关系数 r = 0.55–0.72），所以区间和 p 值使用 Newey–West 标准误（滞后 4 段）。忽略这种相关的 Welch t 检验会给出更小的 p 值。</li>
+        <li><strong>窗口排名。</strong>把热点段的差值与沿路所有 50 个"连续 15 段"窗口的差值比较后的名次（1 = 最大）。</li>
+        <li><strong>差异来自哪里。</strong>2026 年热点段并不更绿（NDVI −0.064，p = 0.41），自然覆盖略高（+0.132，p = 0.15）。差距主要来自 WDPA 保护地邻近度（+0.349）。换用 CPAD 后，南段也靠近保护地，邻近度差距降到 +0.072。</li>
+        <li><strong>数据说明。</strong>2019 年和其他评分方案下的 CPAD 邻近度，由 CPAD 2026a 等权分数反推得到（3 × 分数 − NDVI − 自然覆盖）。<a href="data/hotspot_significance.csv" download>下载全部检验结果（CSV）</a>，含 Welch、Mann–Whitney 检验和效应量。</li>
+      </ul>
+    </details>
     <p class="note">优先调查第 11 段（路杀）和第 44 段（山猫穿越）。</p>
     <details class="section-disclosure" id="field-priorities">
       <summary>现场调查优先级</summary>
@@ -1170,6 +1193,64 @@ corridorData.catch(error => {
 loadMap(corridorData).catch(error => {
   $("map-status").textContent = `${error.message} 请通过 HTTP 访问此项目，以加载走廊文件。`;
 });
+
+// Hotspot significance tests (computed offline; see data/hotspot_significance.csv)
+const HT = [{"s": "Equal", "y": 2019, "pa": "CPAD", "d": 0.05223, "lo": -0.04617, "hi": 0.15062, "p": 0.29279, "w": 10}, {"s": "Natural 50%", "y": 2019, "pa": "CPAD", "d": 0.07219, "lo": -0.04291, "hi": 0.18728, "p": 0.21464, "w": 9}, {"s": "Geometric", "y": 2019, "pa": "CPAD", "d": 0.07802, "lo": -0.05736, "hi": 0.2134, "p": 0.25374, "w": 10}, {"s": "Equal", "y": 2026, "pa": "CPAD", "d": 0.04649, "lo": -0.05049, "hi": 0.14347, "p": 0.34168, "w": 11}, {"s": "Natural 50%", "y": 2026, "pa": "CPAD", "d": 0.06788, "lo": -0.04682, "hi": 0.18259, "p": 0.24131, "w": 10}, {"s": "Geometric", "y": 2026, "pa": "CPAD", "d": 0.06426, "lo": -0.06845, "hi": 0.19696, "p": 0.33683, "w": 11}, {"s": "Equal", "y": 2019, "pa": "WDPA", "d": 0.14462, "lo": 0.03891, "hi": 0.25034, "p": 0.00813, "w": 2}, {"s": "Natural 50%", "y": 2019, "pa": "WDPA", "d": 0.14148, "lo": 0.02455, "hi": 0.25842, "p": 0.01853, "w": 1}, {"s": "Geometric", "y": 2019, "pa": "WDPA", "d": 0.13146, "lo": 0.00023, "hi": 0.26269, "p": 0.04962, "w": 2}, {"s": "Equal", "y": 2026, "pa": "WDPA", "d": 0.13888, "lo": 0.03509, "hi": 0.24268, "p": 0.00955, "w": 2}, {"s": "Natural 50%", "y": 2026, "pa": "WDPA", "d": 0.13718, "lo": 0.02094, "hi": 0.25342, "p": 0.02149, "w": 1}, {"s": "Geometric", "y": 2026, "pa": "WDPA", "d": 0.11702, "lo": -0.01202, "hi": 0.24605, "p": 0.07471, "w": 2}];
+const HT_L = {"schemes": {"Equal": "等权平均", "Natural 50%": "自然覆盖 50%", "Geometric": "几何平均"}, "short": {"Equal": "等权", "Natural 50%": "自然 50%", "Geometric": "几何"}, "axis": "热点段 − 其余路段，栖息地分数", "y19": "2019 NDVI", "y26": "2026 NDVI", "head": ["版本", "差值 <small>95% 区间</small>", "p", "窗口排名"], "excl": "区间不含 0："};
+function renderHotspotTest() {
+  const host = $("ht-chart"); if (!host) return;
+  const order = [["Equal",2019],["Equal",2026],["Natural 50%",2019],["Natural 50%",2026],["Geometric",2019],["Geometric",2026]];
+  const pick = (pa, s, y) => HT.find(r => r.pa === pa && r.s === s && r.y === y);
+  const draw = () => {
+    const W = host.clientWidth || 600, stack = W < 620;
+    const narrow = W < 420, labelW = narrow ? W * 0.42 : Math.min(124, W * 0.36), rowH = 26, top = 26, axisH = 40;
+    const panelW = stack ? W : (W - 24) / 2;
+    const plotH = order.length * rowH;
+    const xmin = -0.08, xmax = 0.27;
+    let svg = "";
+    ["WDPA","CPAD"].forEach((pa, k) => {
+      const ox = stack ? 0 : k * (panelW + 24), oy = stack ? k * (top + plotH + axisH + 12) : 0;
+      const x0 = ox + labelW, x1 = ox + panelW - 8, X = v => x0 + (v - xmin) / (xmax - xmin) * (x1 - x0);
+      const n = HT.filter(r => r.pa === pa && r.lo > 0).length;
+      const cls = pa === "WDPA" ? "ht-wdpa" : "ht-cpad";
+      svg += `<text x="${ox}" y="${oy + 14}" font-size="14" font-weight="600" fill="var(--ink)">${pa === "WDPA" ? "WDPA" : "CPAD 2026a"} · ${HT_L.excl} ${n} / 6</text>`;
+      svg += `<line x1="${X(0)}" x2="${X(0)}" y1="${oy + top - 4}" y2="${oy + top + plotH}" stroke="var(--mute)" stroke-dasharray="4 3"/>`;
+      order.forEach(([s, y], i) => {
+        const r = pick(pa, s, y), cy = oy + top + i * rowH + rowH / 2;
+        svg += `<text x="${x0 - 8}" y="${cy + 4}" text-anchor="end" font-size="${narrow ? 10 : 12}" fill="var(--ink)">${HT_L.short[s]} · ${y}</text>`;
+        svg += `<g class="${cls}"><line x1="${X(r.lo)}" x2="${X(r.hi)}" y1="${cy}" y2="${cy}" stroke="currentColor" stroke-width="2"/>`;
+        svg += `<circle cx="${X(r.d)}" cy="${cy}" r="5" stroke="currentColor" stroke-width="2" fill="${y === 2026 ? "currentColor" : "var(--panel, var(--bg))"}"><title>${HT_L.schemes[s]} · ${y} · ${pa}: ${r.d.toFixed(3)} [${r.lo.toFixed(3)}, ${r.hi.toFixed(3)}], p = ${r.p.toFixed(3)}</title></circle></g>`;
+      });
+      const ay = oy + top + plotH;
+      svg += `<line x1="${x0}" x2="${x1}" y1="${ay}" y2="${ay}" stroke="var(--rule)"/>`;
+      [-0.05, 0, 0.05, 0.1, 0.15, 0.2, 0.25].forEach(t => {
+        if (W < 420 && Math.round(t * 100) % 10) return;
+        svg += `<line x1="${X(t)}" x2="${X(t)}" y1="${ay}" y2="${ay + 4}" stroke="var(--mute)"/><text x="${X(t)}" y="${ay + 16}" text-anchor="middle" font-size="11" fill="var(--mute)">${t.toFixed(2)}</text>`;
+      });
+      svg += `<text x="${narrow ? ox + panelW / 2 : (x0 + x1) / 2}" y="${ay + 32}" text-anchor="middle" font-size="${narrow ? 11 : 12}" fill="var(--ink)">${HT_L.axis}</text>`;
+    });
+    const H = stack ? 2 * (top + plotH + axisH) + 12 + 24 : top + plotH + axisH + 24;
+    const ly = H - 8;
+    svg += `<g font-size="12" fill="var(--ink)"><circle cx="${W / 2 - 92}" cy="${ly - 4}" r="5" fill="none" stroke="var(--mute)" stroke-width="2"/><text x="${W / 2 - 82}" y="${ly}">${HT_L.y19}</text><circle cx="${W / 2 + 18}" cy="${ly - 4}" r="5" fill="var(--mute)"/><text x="${W / 2 + 28}" y="${ly}">${HT_L.y26}</text></g>`;
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${svg}</svg>`;
+  };
+  draw();
+  const htObserver = new ResizeObserver(draw); htObserver.observe(host);
+  const f = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(3);
+  const fp = p => p < 0.001 ? "< 0.001" : p.toFixed(3);
+  let rowsHtml = `<thead><tr>${HT_L.head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>`;
+  ["WDPA","CPAD"].forEach(pa => {
+    rowsHtml += `<tr class="site-group"><th colspan="4">${pa === "WDPA" ? "WDPA" : "CPAD 2026a"}</th></tr>`;
+    order.forEach(([s, y]) => {
+      const r = pick(pa, s, y), sig = r.lo > 0;
+      rowsHtml += `<tr${sig ? ' class="ht-sig"' : ""}><td>${HT_L.schemes[s]} · ${y}</td><td>${f(r.d)}<small>[${f(r.lo)}, ${f(r.hi)}]</small></td><td>${fp(r.p)}</td><td>${r.w} / 50</td></tr>`;
+    });
+  });
+  $("ht-table").innerHTML = rowsHtml + "</tbody>";
+  document.querySelectorAll("a.open-ht").forEach(a => a.addEventListener("click", () => { $("hotspot-test").open = true; }));
+  if (location.hash === "#hotspot-test") $("hotspot-test").open = true;
+}
+renderHotspotTest();
 </script>
 </body>
 </html>

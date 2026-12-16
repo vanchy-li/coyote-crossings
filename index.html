@@ -72,6 +72,16 @@ h1{font-weight:800;font-size:clamp(30px,4.6vw,48px);line-height:1.05;letter-spac
 .sensitivity-table .site-group th{background:var(--bg);padding-top:10px}
 .sensitivity-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
 .sensitivity-context{font-size:14px;padding-left:16px;border-left:1px solid var(--rule)}
+.ht-chart{position:relative;margin:12px 0 4px}
+.ht-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.ht-chart .ht-wdpa{color:light-dark(#1f5f8b,#7fb6df)}
+.ht-chart .ht-cpad{color:var(--brown)}
+.ht-scroll{overflow-x:auto}
+#ht-table td{white-space:nowrap}
+#ht-table td:first-child{white-space:normal;min-width:7em}
+#ht-table .ht-sig{font-weight:700}
+.ht-notes{font-size:14px;color:var(--mute);padding-left:18px}
+.ht-notes li{margin:4px 0}
 .sensitivity-context h4{margin:8px 0 4px;font-size:15px}
 .sensitivity-context p{margin:4px 0 10px}
 .sensitivity-context ul{margin-top:4px}
@@ -166,7 +176,7 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
       <section class="key-findings" aria-labelledby="key-findings">
         <h2 id="key-findings">Key findings</h2>
         <ul>
-          <li>The Metcalf–Bailey roadkill hotspot averaged <strong>0.586</strong> (bins 1–15), compared with <strong>0.447</strong> for the rest of the corridor (bins 16–64).</li>
+          <li>The Metcalf–Bailey roadkill hotspot averaged <strong>0.586</strong> (bins 1–15), compared with <strong>0.447</strong> for the rest of the corridor (bins 16–64). The gap is statistically significant with WDPA protected areas (Newey–West p &lt; 0.01) but not with the more complete CPAD 2026a (p = 0.34); see the <a href="#hotspot-test" class="open-ht">significance tests</a>.</li>
           <li>Survey <strong>bin 11</strong> first for its stable ranks and historical roadkill evidence, and <strong>bin 44</strong> for bobcat crossing evidence and improved ranks under all three schemes.</li>
           <li>Screening limits include straight-line distance bins, gaps in WDPA coverage, and high NDVI in irrigated cropland.</li>
         </ul>
@@ -308,6 +318,19 @@ h2{font-size:20px;font-weight:800;margin:30px 0 0}
             <li><strong>Consistently high · bin 45.</strong> It stays in the top eight across all six comparisons and improves by three to five places in 2026.</li>
           </ul>
           <p>These changes describe relative ranks under the tested NDVI inputs. Each year is normalized separately, and the other score components are fixed.</p>
+    <details class="method-explorer section-disclosure" id="hotspot-test">
+      <summary>Is the hotspot difference statistically significant?</summary>
+      <p><strong>Only with WDPA.</strong> The hotspot's higher score holds in 5 of 6 WDPA variants (95% interval above zero) and in none of the 6 CPAD 2026a variants.</p>
+      <div id="ht-chart" class="ht-chart" role="img" aria-label="Hotspot minus rest difference with 95% intervals for 12 variants: above zero in 5 of 6 WDPA variants and 0 of 6 CPAD 2026a variants"></div>
+      <div class="ht-scroll"><table class="sensitivity-table" id="ht-table"></table></div>
+      <ul class="ht-notes">
+        <li><strong>What is tested.</strong> Mean score of bins 1–15 (the 2019 roadkill hotspot) minus bins 16–64, for every combination of the three sensitivity analyses: scoring scheme (3) × NDVI year (2) × protected-area data (2).</li>
+        <li><strong>Why these intervals.</strong> Neighbouring bins are correlated (lag-1 r = 0.55–0.72), so intervals and p-values use Newey–West standard errors with a 4-bin lag. Welch's t-test ignores that correlation and gives smaller p-values.</li>
+        <li><strong>Window rank.</strong> The hotspot's difference ranked against all 50 runs of 15 consecutive bins along the road (1 = largest).</li>
+        <li><strong>What drives it.</strong> In 2026 the hotspot is not greener (NDVI −0.064, p = 0.41) and has somewhat more natural cover (+0.132, p = 0.15). Most of the gap is WDPA proximity (+0.349). With CPAD the southern bins are also near protected land, and the proximity gap falls to +0.072.</li>
+        <li><strong>Data note.</strong> CPAD proximity for the 2019 and alternative-scheme variants is derived from the CPAD 2026a equal-weight scores (3 × score − NDVI − natural cover). <a href="data/hotspot_significance.csv" download>Download all test results (CSV)</a>, including Welch, Mann–Whitney and effect sizes.</li>
+      </ul>
+    </details>
     <p class="note">Prioritize bin 11 for roadkill investigations and bin 44 for bobcat crossing investigations.</p>
     <details class="section-disclosure" id="field-priorities">
       <summary>Field survey priorities</summary>
@@ -1170,6 +1193,64 @@ corridorData.catch(error => {
 loadMap(corridorData).catch(error => {
   $("map-status").textContent = `${error.message} Serve the project over HTTP to load the corridor file.`;
 });
+
+// Hotspot significance tests (computed offline; see data/hotspot_significance.csv)
+const HT = [{"s": "Equal", "y": 2019, "pa": "CPAD", "d": 0.05223, "lo": -0.04617, "hi": 0.15062, "p": 0.29279, "w": 10}, {"s": "Natural 50%", "y": 2019, "pa": "CPAD", "d": 0.07219, "lo": -0.04291, "hi": 0.18728, "p": 0.21464, "w": 9}, {"s": "Geometric", "y": 2019, "pa": "CPAD", "d": 0.07802, "lo": -0.05736, "hi": 0.2134, "p": 0.25374, "w": 10}, {"s": "Equal", "y": 2026, "pa": "CPAD", "d": 0.04649, "lo": -0.05049, "hi": 0.14347, "p": 0.34168, "w": 11}, {"s": "Natural 50%", "y": 2026, "pa": "CPAD", "d": 0.06788, "lo": -0.04682, "hi": 0.18259, "p": 0.24131, "w": 10}, {"s": "Geometric", "y": 2026, "pa": "CPAD", "d": 0.06426, "lo": -0.06845, "hi": 0.19696, "p": 0.33683, "w": 11}, {"s": "Equal", "y": 2019, "pa": "WDPA", "d": 0.14462, "lo": 0.03891, "hi": 0.25034, "p": 0.00813, "w": 2}, {"s": "Natural 50%", "y": 2019, "pa": "WDPA", "d": 0.14148, "lo": 0.02455, "hi": 0.25842, "p": 0.01853, "w": 1}, {"s": "Geometric", "y": 2019, "pa": "WDPA", "d": 0.13146, "lo": 0.00023, "hi": 0.26269, "p": 0.04962, "w": 2}, {"s": "Equal", "y": 2026, "pa": "WDPA", "d": 0.13888, "lo": 0.03509, "hi": 0.24268, "p": 0.00955, "w": 2}, {"s": "Natural 50%", "y": 2026, "pa": "WDPA", "d": 0.13718, "lo": 0.02094, "hi": 0.25342, "p": 0.02149, "w": 1}, {"s": "Geometric", "y": 2026, "pa": "WDPA", "d": 0.11702, "lo": -0.01202, "hi": 0.24605, "p": 0.07471, "w": 2}];
+const HT_L = {"schemes": {"Equal": "Equal weights", "Natural 50%": "Natural cover 50%", "Geometric": "Geometric mean"}, "short": {"Equal": "Equal", "Natural 50%": "Natural 50%", "Geometric": "Geometric"}, "axis": "Hotspot − rest, habitat score", "y19": "2019 NDVI", "y26": "2026 NDVI", "head": ["Variant", "Difference <small>95% interval</small>", "p", "Window rank"], "excl": "CI excludes 0 in"};
+function renderHotspotTest() {
+  const host = $("ht-chart"); if (!host) return;
+  const order = [["Equal",2019],["Equal",2026],["Natural 50%",2019],["Natural 50%",2026],["Geometric",2019],["Geometric",2026]];
+  const pick = (pa, s, y) => HT.find(r => r.pa === pa && r.s === s && r.y === y);
+  const draw = () => {
+    const W = host.clientWidth || 600, stack = W < 620;
+    const narrow = W < 420, labelW = narrow ? W * 0.42 : Math.min(124, W * 0.36), rowH = 26, top = 26, axisH = 40;
+    const panelW = stack ? W : (W - 24) / 2;
+    const plotH = order.length * rowH;
+    const xmin = -0.08, xmax = 0.27;
+    let svg = "";
+    ["WDPA","CPAD"].forEach((pa, k) => {
+      const ox = stack ? 0 : k * (panelW + 24), oy = stack ? k * (top + plotH + axisH + 12) : 0;
+      const x0 = ox + labelW, x1 = ox + panelW - 8, X = v => x0 + (v - xmin) / (xmax - xmin) * (x1 - x0);
+      const n = HT.filter(r => r.pa === pa && r.lo > 0).length;
+      const cls = pa === "WDPA" ? "ht-wdpa" : "ht-cpad";
+      svg += `<text x="${ox}" y="${oy + 14}" font-size="14" font-weight="600" fill="var(--ink)">${pa === "WDPA" ? "WDPA" : "CPAD 2026a"} · ${HT_L.excl} ${n} / 6</text>`;
+      svg += `<line x1="${X(0)}" x2="${X(0)}" y1="${oy + top - 4}" y2="${oy + top + plotH}" stroke="var(--mute)" stroke-dasharray="4 3"/>`;
+      order.forEach(([s, y], i) => {
+        const r = pick(pa, s, y), cy = oy + top + i * rowH + rowH / 2;
+        svg += `<text x="${x0 - 8}" y="${cy + 4}" text-anchor="end" font-size="${narrow ? 10 : 12}" fill="var(--ink)">${HT_L.short[s]} · ${y}</text>`;
+        svg += `<g class="${cls}"><line x1="${X(r.lo)}" x2="${X(r.hi)}" y1="${cy}" y2="${cy}" stroke="currentColor" stroke-width="2"/>`;
+        svg += `<circle cx="${X(r.d)}" cy="${cy}" r="5" stroke="currentColor" stroke-width="2" fill="${y === 2026 ? "currentColor" : "var(--panel, var(--bg))"}"><title>${HT_L.schemes[s]} · ${y} · ${pa}: ${r.d.toFixed(3)} [${r.lo.toFixed(3)}, ${r.hi.toFixed(3)}], p = ${r.p.toFixed(3)}</title></circle></g>`;
+      });
+      const ay = oy + top + plotH;
+      svg += `<line x1="${x0}" x2="${x1}" y1="${ay}" y2="${ay}" stroke="var(--rule)"/>`;
+      [-0.05, 0, 0.05, 0.1, 0.15, 0.2, 0.25].forEach(t => {
+        if (W < 420 && Math.round(t * 100) % 10) return;
+        svg += `<line x1="${X(t)}" x2="${X(t)}" y1="${ay}" y2="${ay + 4}" stroke="var(--mute)"/><text x="${X(t)}" y="${ay + 16}" text-anchor="middle" font-size="11" fill="var(--mute)">${t.toFixed(2)}</text>`;
+      });
+      svg += `<text x="${narrow ? ox + panelW / 2 : (x0 + x1) / 2}" y="${ay + 32}" text-anchor="middle" font-size="${narrow ? 11 : 12}" fill="var(--ink)">${HT_L.axis}</text>`;
+    });
+    const H = stack ? 2 * (top + plotH + axisH) + 12 + 24 : top + plotH + axisH + 24;
+    const ly = H - 8;
+    svg += `<g font-size="12" fill="var(--ink)"><circle cx="${W / 2 - 92}" cy="${ly - 4}" r="5" fill="none" stroke="var(--mute)" stroke-width="2"/><text x="${W / 2 - 82}" y="${ly}">${HT_L.y19}</text><circle cx="${W / 2 + 18}" cy="${ly - 4}" r="5" fill="var(--mute)"/><text x="${W / 2 + 28}" y="${ly}">${HT_L.y26}</text></g>`;
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${svg}</svg>`;
+  };
+  draw();
+  const htObserver = new ResizeObserver(draw); htObserver.observe(host);
+  const f = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(3);
+  const fp = p => p < 0.001 ? "< 0.001" : p.toFixed(3);
+  let rowsHtml = `<thead><tr>${HT_L.head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>`;
+  ["WDPA","CPAD"].forEach(pa => {
+    rowsHtml += `<tr class="site-group"><th colspan="4">${pa === "WDPA" ? "WDPA" : "CPAD 2026a"}</th></tr>`;
+    order.forEach(([s, y]) => {
+      const r = pick(pa, s, y), sig = r.lo > 0;
+      rowsHtml += `<tr${sig ? ' class="ht-sig"' : ""}><td>${HT_L.schemes[s]} · ${y}</td><td>${f(r.d)}<small>[${f(r.lo)}, ${f(r.hi)}]</small></td><td>${fp(r.p)}</td><td>${r.w} / 50</td></tr>`;
+    });
+  });
+  $("ht-table").innerHTML = rowsHtml + "</tbody>";
+  document.querySelectorAll("a.open-ht").forEach(a => a.addEventListener("click", () => { $("hotspot-test").open = true; }));
+  if (location.hash === "#hotspot-test") $("hotspot-test").open = true;
+}
+renderHotspotTest();
 </script>
 </body>
 </html>
